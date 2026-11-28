@@ -11,13 +11,13 @@ export function normaliseSearch(raw: unknown): string {
 
 export function searchWhere(query: string, countryCode: string) {
   const words = normaliseSearch(query).split(" ").filter(Boolean).slice(0, 6)
+  // Tags are staff-only records: a shopper may not filter through them, and asking makes the whole query fail.
   const match = (word: string) => ({
     OR: [
       { title: { contains: word, mode: "insensitive" } },
       { subtitle: { contains: word, mode: "insensitive" } },
       { handle: { contains: word.toLowerCase().replace(/[^a-z0-9-]/g, "") || word, mode: "insensitive" } },
       { productCategories: { some: { title: { contains: word, mode: "insensitive" } } } },
-      { productTags: { some: { value: { contains: word, mode: "insensitive" } } } },
     ],
   })
   return {

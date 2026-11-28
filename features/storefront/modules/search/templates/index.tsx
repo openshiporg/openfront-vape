@@ -42,7 +42,7 @@ export default async function SearchTemplate({ query, countryCode }: { query: st
       <div className="mt-6">
         {!query ? (
           <p className="text-[15px] leading-[24px] text-vp-ink-2" data-testid="search-prompt">
-            Search by product name, category or tag.
+            Search by product name or category.
           </p>
         ) : products.length === 0 ? (
           <div className="grid gap-6 border-y-2 border-vp-ink py-10 lg:grid-cols-12" role="status" data-testid="search-empty">

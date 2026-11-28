@@ -16,9 +16,10 @@ test("only published, priced, non-gift-card products", () => {
   assert.match(JSON.stringify(where.AND[2]), /"iso2":\{"equals":"us"\}/);
 });
 
-test("each word must match title, subtitle, handle, category or tag", () => {
+test("each word must match title, subtitle, handle or category, and never filters through staff-only tags", () => {
   const where = searchWhere("cool menthol", "us") as any;
   assert.equal(where.AND.length, 5);
   assert.equal(where.AND[3].OR[0].title.contains, "cool");
   assert.equal(where.AND[4].OR[3].productCategories.some.title.contains, "menthol");
+  assert.doesNotMatch(JSON.stringify(where), /productTags/);
 });
