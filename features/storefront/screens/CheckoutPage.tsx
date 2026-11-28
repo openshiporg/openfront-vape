@@ -25,15 +25,16 @@ export async function CheckoutPage() {
   const bagEmpty = !cart?.lineItems?.length;
 
   if (!cart || blockers.length || bagEmpty) {
-    const reasons = [
-      ...(bagEmpty ? ["Your bag is empty."] : []),
-      ...complianceReasonLines(blockers),
-    ];
+    // An empty bag is not an outage: say so plainly, and keep the "isn't available" heading for a real stop.
+    const onlyEmpty = bagEmpty && !blockers.length;
+    const reasons = onlyEmpty
+      ? ["Add something to your bag to check out."]
+      : [...(bagEmpty ? ["Your bag is empty."] : []), ...complianceReasonLines(blockers)];
     return (
       <main className="mx-auto flex min-h-[50vh] w-full max-w-[1320px] flex-col justify-center gap-5 px-4 py-16 sm:px-6 sm:py-24">
         <h1 className="vp-sign text-[40px] text-vp-ink sm:text-[52px]">
           <StatusDot tone={blockers.length ? "danger" : "muted"} className="relative -top-[0.13em] mr-3 size-3" />
-          Checkout isn&apos;t available right now.
+          {onlyEmpty ? "Your bag is empty." : "Checkout isn\u2019t available right now."}
         </h1>
         <ul className="flex flex-col gap-1 text-[15px] leading-[24px] text-vp-ink-2" data-testid="checkout-unavailable-reasons">
           {reasons.map((reason) => (
