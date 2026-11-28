@@ -64,6 +64,11 @@ const SideMenu = ({
             <h2 className="vp-sign mt-6 mb-1 text-[22px] text-vp-ink">Shop</h2>
             <ul>
               <li>
+                <LocalizedClientLink href="/" className={linkClass} onClick={() => setOpen(false)} data-testid="home-link">
+                  Home
+                </LocalizedClientLink>
+              </li>
+              <li>
                 <LocalizedClientLink href="/store" className={linkClass} onClick={() => setOpen(false)} data-testid="store-link">
                   Shop all
                 </LocalizedClientLink>
