@@ -9,7 +9,7 @@ import StatusDot from "@/features/storefront/modules/common/components/vape/stat
 // components can both use it.
 
 export const fieldClass =
-  "block h-12 w-full appearance-none rounded-[4px] border border-vp-line bg-vp-surface px-4 text-[15px] text-vp-ink placeholder:text-vp-ink-3 outline-none transition-[border-color,box-shadow] focus:border-vp-accent focus:ring-2 focus:ring-vp-accent/20 disabled:bg-vp-well disabled:text-vp-ink-3"
+  "block h-12 w-full appearance-none rounded-[4px] border border-vp-line bg-vp-surface px-4 text-[16px] text-vp-ink placeholder:text-vp-ink-3 outline-none transition-[border-color,box-shadow] focus:border-vp-accent focus:ring-2 focus:ring-vp-accent/20 disabled:bg-vp-well disabled:text-vp-ink-3"
 
 export const labelClass = "text-[13px] leading-[18px] font-medium text-vp-ink-2"
 
