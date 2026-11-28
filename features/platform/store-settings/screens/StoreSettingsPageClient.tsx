@@ -435,7 +435,8 @@ export function StoreSettingsPageClient({
               <Button type="button" onClick={handlePublish} disabled={isPublishing || isLoading} className="h-10 rounded-[4px] px-5">
                 {isPublishing ? 'Publishing...' : publishedAt && !unpublished ? 'Republish policies' : 'Publish policies'}
               </Button>
-              <span className="text-sm text-muted-foreground">
+              {/* The time prints in the reader's own time zone, which the server can't know. */}
+              <span className="text-sm text-muted-foreground" suppressHydrationWarning>
                 {!publishedAt
                   ? 'Not published. The storefront shows no policy pages.'
                   : unpublished
