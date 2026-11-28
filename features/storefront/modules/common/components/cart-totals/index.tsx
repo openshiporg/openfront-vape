@@ -22,6 +22,10 @@ const Row = ({ label, value, tone }: { label: React.ReactNode; value: React.Reac
   </div>
 );
 
+// "$0.00", "0", "" and null all mean nothing is owed on that line.
+const isZero = (value: number | string | null | undefined) =>
+  value == null || !/[1-9]/.test(String(value));
+
 const CartTotals = ({ data }: CartTotalsProps) => {
   if (!data) {
     return null;
@@ -40,11 +44,15 @@ const CartTotals = ({ data }: CartTotalsProps) => {
           <Row label="Gift card" value={<>-{data.giftCardTotal}</>} tone="accent" />
         )}
 
-        <Row label="Shipping" value={data.shipping} />
-        <Row label="Taxes" value={data.tax} />
-
-        {data.regulatedTax && (
-          <Row label="Regulated sales, excise and local taxes" value={data.regulatedTax} />
+        <Row label="Shipping" value={data.shipping || "Calculated at checkout"} />
+        {/* One tax line: the regulated quote (sales, excise, local) when the store has one, else the plain tax. */}
+        {data.regulatedTax ? (
+          <>
+            {!isZero(data.tax) && <Row label="Taxes" value={data.tax} />}
+            <Row label="Sales and excise tax" value={data.regulatedTax} />
+          </>
+        ) : (
+          <Row label="Taxes" value={data.tax} />
         )}
       </dl>
       <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-vp-line pt-4">
