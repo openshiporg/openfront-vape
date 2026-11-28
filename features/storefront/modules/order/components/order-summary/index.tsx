@@ -17,7 +17,8 @@ const OrderSummary = ({ order }: OrderSummaryProps) => {
       <h2 className="mb-4 vp-sign text-[26px] text-vp-ink">Summary</h2>
       <dl className="flex flex-col gap-2.5">
         <Row label="Subtotal" value={order.subtotal} />
-        {Number.parseFloat(order.discount.replace(/[^0-9.-]/g, '')) > 0 && (
+        {/* discount is null on an order with no discount */}
+        {Number.parseFloat(String(order.discount ?? '').replace(/[^0-9.-]/g, '')) > 0 && (
           <Row label="Discount" value={<>-{order.discount}</>} accent />
         )}
         {order.giftCard && (
