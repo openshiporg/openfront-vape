@@ -1,5 +1,5 @@
 import { REASON_CODE_LABELS, regulatedLabel } from '@/features/keystone/regulated/labels';
-import { merchantError, sessionContext, type SaveResult } from './session-context';
+import { merchantError, plain, sessionContext, type SaveResult } from './session-context';
 
 const GENERIC_ERROR = 'Unable to save. Please try again.';
 
@@ -32,7 +32,7 @@ export async function runCommand<T>(query: string, variables: Record<string, unk
   try {
     const result = await context.graphql.raw({ query, variables });
     if (result.errors?.length) return { success: false, error: commandError(result.errors) };
-    return { success: true, data: pick(result.data) };
+    return { success: true, data: plain(pick(result.data)) };
   } catch {
     return { success: false, error: GENERIC_ERROR };
   }

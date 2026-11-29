@@ -42,13 +42,18 @@ export function merchantError(errors: readonly any[] | undefined): string {
 
 export type SaveResult<T = { id: string }> = { success: true; data: T } | { success: false; error: string };
 
+// GraphQL results are objects without a prototype, which a server action cannot return to the page.
+export function plain<T>(value: T): T {
+  return value === undefined ? value : JSON.parse(JSON.stringify(value));
+}
+
 export async function runMutation<T>(query: string, variables: Record<string, unknown>, pick: (data: any) => T): Promise<SaveResult<T>> {
   const context = await sessionContext();
   if (!context.session?.itemId) return { success: false, error: 'Sign in again to save.' };
   try {
     const result = await context.graphql.raw({ query, variables });
     if (result.errors?.length) return { success: false, error: merchantError(result.errors) };
-    return { success: true, data: pick(result.data) };
+    return { success: true, data: plain(pick(result.data)) };
   } catch {
     return { success: false, error: GENERIC_ERROR };
   }
