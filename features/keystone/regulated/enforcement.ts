@@ -110,6 +110,17 @@ export function selectPaymentApproval(
     opts.categories.every((category: string) => approval.coveredCategories?.includes(category)));
 }
 
+/** When the one order for this cart was placed. Evidence committed at checkout is judged as of then. */
+async function orderPlacedAt(sudo: any, where: { cartId: string; orderId?: string }): Promise<Date | null> {
+  const orders = await sudo.query.Order.findMany({
+    where: { cart: { id: { equals: where.cartId } }, ...(where.orderId ? { id: { equals: where.orderId } } : {}) },
+    take: 2, query: "id createdAt",
+  });
+  if (orders.length !== 1 || !orders[0].createdAt) return null;
+  const placed = new Date(orders[0].createdAt);
+  return Number.isFinite(placed.getTime()) ? placed : null;
+}
+
 export async function evaluateCartCompliance({
   context,
   cartId,
@@ -240,10 +251,12 @@ export async function evaluateCartCompliance({
     };
   });
 
+  const evidenceAsOf = purpose === "fulfillment" ? await orderPlacedAt(sudo, { cartId }) : null;
   const scopedLicenses = (merchant?.licenses || []).filter((license: any) => !code || license.jurisdiction?.code === code);
   const decision = evaluateRegulatedCommerce({
     purpose,
     now,
+    ...(evidenceAsOf ? { evidenceAsOf } : {}),
     merchant: merchant ? {
       ...merchant,
       launchJurisdictionCodes: merchant.launchJurisdictions?.map((entry: any) => entry.code) ?? [],
@@ -384,6 +397,8 @@ type CarrierLabelEvidenceContract = {
   rateId?: string;
   packageDigest?: string;
   now?: Date;
+  /** When the order was placed: the carrier decision is judged as of then. */
+  evidenceAsOf?: Date;
 };
 
 export function matchesOrderBoundCarrierLabelEvidence(
@@ -403,7 +418,7 @@ export function matchesOrderBoundCarrierLabelEvidence(
     (expected.packageDigest === undefined || (SHA256.test(expected.packageDigest) && packageDigest === expected.packageDigest)) &&
     evidence.carrierCode?.trim() && evidence.serviceCode?.trim() &&
     evidence.adultSignature === true &&
-    isCurrentEvidence({ status: evidence.result ?? "", effectiveAt: evidence.issuedAt, expiresAt: evidence.expiresAt }, ["allow"], now) &&
+    isCurrentEvidence({ status: evidence.result ?? "", effectiveAt: evidence.issuedAt, expiresAt: evidence.expiresAt }, ["allow"], expected.evidenceAsOf ?? now) &&
     providerApproval && isCurrentEvidence(providerApproval, ["active"], now) &&
     providerApproval.shippingProvider?.id === expected.shippingProviderId
   );
@@ -432,11 +447,12 @@ export async function requireApprovedCarrierProvider(
   if (!compliance.regulated) return { ...compliance, carrierEvidence: null };
   const now = new Date();
   const currentFingerprint = await cartEvidenceFingerprint(context, cartId);
+  const evidenceAsOf = (await orderPlacedAt(context.sudo(), { cartId, orderId })) ?? now;
   const decisions = await context.sudo().query.CarrierEligibilityDecision.findMany({
     where: {
       order: { id: { equals: orderId } },
       cart: { id: { equals: cartId } }, result: { equals: "allow" }, adultSignature: { equals: true },
-      expiresAt: { gt: now.toISOString() },
+      expiresAt: { gt: evidenceAsOf.toISOString() },
       cartFingerprint: { equals: currentFingerprint },
       ...(contract ? { rateId: { equals: contract.rateId }, packageDigest: { equals: contract.packageDigest } } : {}),
       providerApproval: { status: { equals: "active" }, effectiveAt: { lte: now.toISOString() }, expiresAt: { gt: now.toISOString() }, shippingProvider: { id: { equals: shippingProviderId } } },
@@ -445,7 +461,7 @@ export async function requireApprovedCarrierProvider(
     query: "order { id } cartFingerprint rateId packageDigest carrierCode serviceCode result adultSignature issuedAt expiresAt providerApproval { status effectiveAt expiresAt shippingProvider { id } }",
   });
   if (decisions.length !== 1 || !matchesOrderBoundCarrierLabelEvidence(decisions[0], {
-    orderId, shippingProviderId, cartFingerprint: currentFingerprint, now, ...contract,
+    orderId, shippingProviderId, cartFingerprint: currentFingerprint, now, evidenceAsOf, ...contract,
   })) throw new Error("Selected label provider lacks exact order-bound carrier service/rate/package approval evidence");
   return { ...compliance, carrierEvidence: decisions[0] as CarrierLabelEvidenceDTO };
 }

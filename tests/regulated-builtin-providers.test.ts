@@ -100,3 +100,24 @@ test("engine checks adult_signature_required against the carrier decision", () =
   assert.ok(reasons({ ...input, carrierEvidence: { ...ok, signatureMinimumAge: 18 } }).includes("APPROVED_ADULT_SIGNATURE_CARRIER_REQUIRED"));
   assert.ok(reasons({ ...input, carrierEvidence: null }).includes("APPROVED_ADULT_SIGNATURE_CARRIER_REQUIRED"));
 });
+
+test("fulfilment judges checkout evidence as of the order, not as of today", () => {
+  const placed = new Date("2026-11-02T12:00:00Z");
+  const later = new Date("2026-11-05T12:00:00Z");
+  const window = { effectiveAt: "2026-11-02T11:30:00Z", expiresAt: "2026-11-02T12:31:00Z" };
+  const input: any = {
+    purpose: "fulfillment", now: later, merchant: null, jurisdiction: null, genericTaxRate: 0, licenses: [], products: [], ruleSet: null,
+    ageEvidence: { ...window, status: "passed", result: "passed", age: 30, addressMatch: "matched" },
+    taxEvidence: { ...window, status: "committed" },
+    carrierEvidence: { ...window, status: "allow", result: "allow", adultSignature: true, signatureMinimumAge: 21 },
+  };
+  const shopper = ["CURRENT_IDENTITY_AND_ADDRESS_EVIDENCE_REQUIRED", "COMMITTED_TAX_EVIDENCE_REQUIRED", "APPROVED_ADULT_SIGNATURE_CARRIER_REQUIRED"];
+  const reasons = (i: any) => evaluateRegulatedCommerce(i).reasonCodes;
+  for (const code of shopper) assert.ok(reasons(input).includes(code), `${code} without an order time`);
+  for (const code of shopper) assert.ok(!reasons({ ...input, evidenceAsOf: placed }).includes(code), `${code} as of the order`);
+  // Evidence that had already lapsed when the order was placed is still refused.
+  for (const code of shopper) assert.ok(reasons({ ...input, evidenceAsOf: new Date("2026-11-02T13:00:00Z") }).includes(code));
+  // The order time never loosens a new sale, and the store's own standing is still judged today.
+  for (const code of shopper) assert.ok(reasons({ ...input, purpose: "checkout", evidenceAsOf: placed }).includes(code));
+  assert.ok(reasons({ ...input, evidenceAsOf: placed }).includes("MERCHANT_NOT_ACTIVE"));
+});

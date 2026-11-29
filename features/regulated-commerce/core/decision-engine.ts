@@ -148,15 +148,18 @@ export function evaluateRegulatedCommerce(input: DecisionInput): DecisionOutput 
   const rules = input.ruleSet?.rules ?? [];
   evaluateRules({ ...input, now }, rules, reasons, ruleIds);
 
+  // Checkout evidence is short-lived on purpose. Once it has been committed to an order it is judged
+  // as of the order, so staff can ship the order later than the hour the evidence was issued for.
+  const evidenceNow = input.purpose === "fulfillment" && input.evidenceAsOf ? input.evidenceAsOf : now;
   if (["payment", "checkout", "fulfillment"].includes(input.purpose)) {
     const minimumAge = rules
       .filter((rule): rule is Extract<Rule, { type: "minimum_age" }> => isSupportedRule(rule) && rule.type === "minimum_age")
       .reduce((minimum, rule) => Math.max(minimum, rule.value), 21);
-    if (!input.ageEvidence || !isCurrentEvidence(input.ageEvidence, ["passed"], now) ||
+    if (!input.ageEvidence || !isCurrentEvidence(input.ageEvidence, ["passed"], evidenceNow) ||
       input.ageEvidence.result !== "passed" || input.ageEvidence.age < minimumAge ||
       input.ageEvidence.addressMatch !== "matched") reasons.add("CURRENT_IDENTITY_AND_ADDRESS_EVIDENCE_REQUIRED");
     const acceptedTaxStatuses = ["committed"];
-    if (!input.taxEvidence || !isCurrentEvidence(input.taxEvidence, acceptedTaxStatuses, now)) {
+    if (!input.taxEvidence || !isCurrentEvidence(input.taxEvidence, acceptedTaxStatuses, evidenceNow)) {
       reasons.add(input.purpose === "payment" ? "CURRENT_TAX_EVIDENCE_REQUIRED" : "COMMITTED_TAX_EVIDENCE_REQUIRED");
     }
     if (!input.paymentApproval || !isCurrentEvidence(input.paymentApproval, ["active"], now)) {
@@ -165,7 +168,7 @@ export function evaluateRegulatedCommerce(input: DecisionInput): DecisionOutput 
   }
 
   if (["shipping", "payment", "checkout", "fulfillment"].includes(input.purpose)) {
-    if (!input.carrierEvidence || !isCurrentEvidence(input.carrierEvidence, ["allow"], now) ||
+    if (!input.carrierEvidence || !isCurrentEvidence(input.carrierEvidence, ["allow"], evidenceNow) ||
       input.carrierEvidence.result !== "allow" || !input.carrierEvidence.adultSignature) {
       reasons.add("APPROVED_ADULT_SIGNATURE_CARRIER_REQUIRED");
     }

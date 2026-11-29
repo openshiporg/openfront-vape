@@ -52,6 +52,9 @@ export type ProductEvidence = {
 export type DecisionInput = {
   purpose: CompliancePurpose;
   now?: Date;
+  /** Fulfilling a placed order: the moment the order was placed. The shopper's age, tax and carrier
+   *  evidence is judged as of then; the store's own standing is still judged as of `now`. */
+  evidenceAsOf?: Date;
   merchant: (EvidenceStatus & {
     killSwitch: boolean;
     pactRegistered: boolean;
