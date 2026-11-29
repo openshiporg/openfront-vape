@@ -42,7 +42,8 @@ export default async function Nav() {
           </div>
           <NavLinks categories={categories} support={support} />
           <div className="flex items-center justify-end gap-0.5 lg:gap-3">
-            <LocalizedClientLink href="/search" aria-label="Search" className={icon} data-testid="nav-search-link">
+            {/* On a phone, search is in the bottom tab bar. */}
+            <LocalizedClientLink href="/search" aria-label="Search" className={`${icon} max-lg:hidden`} data-testid="nav-search-link">
               <Search className="size-[22px] lg:size-5" strokeWidth={1.75} aria-hidden="true" />
             </LocalizedClientLink>
             <HomeOnly not>

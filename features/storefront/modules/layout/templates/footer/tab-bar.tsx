@@ -1,6 +1,6 @@
 "use client"
 
-import { Home, Search, ShoppingBag, UserRound } from "lucide-react"
+import { Home, LayoutGrid, Search, UserRound } from "lucide-react"
 import { useParams, usePathname } from "next/navigation"
 import { useLayoutEffect, useRef } from "react"
 
@@ -8,13 +8,13 @@ import LocalizedClientLink from "@/features/storefront/modules/common/components
 import { cn } from "@/lib/utils"
 
 const TABS = [
-  { title: "Shop", href: "", Icon: Home },
+  { title: "Home", href: "", Icon: Home },
+  { title: "Shop", href: "/store", Icon: LayoutGrid },
   { title: "Search", href: "/search", Icon: Search },
-  { title: "Bag", href: "/cart", Icon: ShoppingBag },
   { title: "Account", href: "/account", Icon: UserRound },
 ]
 
-// Phone tab bar: Shop, Search, Bag, Account, then the 21+ line. Pinned to the bottom of the
+// Phone tab bar: Home, Shop, Search, Account, then the 21+ line. The bag lives in the header only. Pinned to the bottom of the
 // screen, except on product pages, where the add-to-bag bar takes that place.
 export default function TabBar({ ageLine }: { ageLine: string }) {
   const pathname = usePathname() || ""
@@ -41,11 +41,11 @@ export default function TabBar({ ageLine }: { ageLine: string }) {
   }, [product])
   const activeTab =
     rest === "" || rest === "/"
+      ? "Home"
+      : rest.startsWith("/store") || rest.startsWith("/categories") || rest.startsWith("/collections")
       ? "Shop"
       : rest.startsWith("/search")
       ? "Search"
-      : rest.startsWith("/cart")
-      ? "Bag"
       : rest.startsWith("/account")
       ? "Account"
       : null
@@ -81,7 +81,7 @@ export default function TabBar({ ageLine }: { ageLine: string }) {
                   <Icon
                     className="size-[22px]"
                     strokeWidth={active ? 2.25 : 1.6}
-                    fill={active && title === "Shop" ? "currentColor" : "none"}
+                    fill={active && title === "Home" ? "currentColor" : "none"}
                     aria-hidden="true"
                   />
                   {title}
