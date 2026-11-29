@@ -33,18 +33,23 @@ const Fact = ({ label, children }: { label: string; children: React.ReactNode })
 const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
   const fulfillment = order.fulfillmentStatus?.status
 
+  // The confirmation page shows the real state: a canceled or fully refunded order is not "Placed".
+  const payments: any[] = order.payments || []
+  const refundedInFull = payments.length > 0 && payments.every((row) => (row.amountRefunded || 0) >= row.amount)
+  const refundedInPart = !refundedInFull && payments.some((row) => (row.amountRefunded || 0) > 0)
+
   const paymentStatus = (() => {
     const totalPaid = parseFloat(order.formattedTotalPaid?.replace(/[^0-9.-]+/g, "") || "0")
     const total = parseFloat(order.total?.replace(/[^0-9.-]+/g, "") || "0")
 
+    // Money sent back is not money still owed.
+    if (refundedInFull) return "Refunded"
+    if (refundedInPart) return "Paid, partly refunded"
     if (totalPaid === 0) return "Unpaid"
     if (totalPaid >= total) return "Paid"
     return "Partially paid"
   })()
 
-  // The confirmation page shows the real state: a canceled or fully refunded order is not "Placed".
-  const payments: any[] = order.payments || []
-  const refundedInFull = payments.length > 0 && payments.every((row) => (row.amountRefunded || 0) >= row.amount)
   const placedLabel = order.status === "canceled" ? "Canceled" : refundedInFull ? "Refunded" : "Placed"
 
   const createdAt = order.createdAt ? new Date(order.createdAt) : null
@@ -81,7 +86,7 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
         {showStatus ? (
           <Fact label="Payment">
             <span className="inline-flex items-baseline gap-1.5">
-              <StatusDot tone={paymentStatus === "Paid" ? "ok" : paymentStatus === "Unpaid" ? "danger" : "warn"} />
+              <StatusDot tone={paymentStatus === "Paid" || paymentStatus === "Paid, partly refunded" ? "ok" : paymentStatus === "Unpaid" ? "danger" : "warn"} />
               <span data-testid="order-payment-status">{paymentStatus}</span>
             </span>
           </Fact>
