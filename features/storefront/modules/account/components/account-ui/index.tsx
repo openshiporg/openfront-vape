@@ -8,6 +8,7 @@ import StatusDot from "@/features/storefront/modules/common/components/vape/stat
 // pill buttons and the order status dot. No hooks, so server and client
 // components can both use it.
 
+// 16px text: iOS Safari zooms the page when a focused field is smaller.
 export const fieldClass =
   "block h-12 w-full appearance-none rounded-[4px] border border-vp-line bg-vp-surface px-4 text-[16px] text-vp-ink placeholder:text-vp-ink-3 outline-none transition-[border-color,box-shadow] focus:border-vp-accent focus:ring-2 focus:ring-vp-accent/20 disabled:bg-vp-well disabled:text-vp-ink-3"
 
