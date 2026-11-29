@@ -7,8 +7,11 @@ import { DataTable, PageTitle, SectionTitle, Stamp, Td, Th, Tr } from '@/feature
 import {
   ADDRESS_MATCH_LABELS,
   AGE_RESULT_LABELS,
+  CARRIER_CODE_LABELS,
+  CARRIER_SERVICE_LABELS,
   DECISION_PURPOSE_LABELS,
   DECISION_RESULT_LABELS,
+  PACKAGE_MARKING_LABELS,
   TAX_QUOTE_STATUS_LABELS,
 } from '@/features/keystone/regulated/labels';
 import { getLedger, getTodayAttention, type LedgerTab } from '../actions/ledger';
@@ -207,12 +210,12 @@ function CarrierTable({ items }: { items: any[] }) {
           <Tr key={item.id}>
             <Td className="whitespace-nowrap"><Mono>{dateTime(item.issuedAt)}</Mono></Td>
             <Td><Stamp tone={stateTone(item.result)}>{label(DECISION_RESULT_LABELS, item.result)}</Stamp></Td>
-            <Td className="whitespace-nowrap">{item.carrierCode} {item.serviceCode}</Td>
+            <Td className="whitespace-nowrap">{label(CARRIER_CODE_LABELS, item.carrierCode)} · {label(CARRIER_SERVICE_LABELS, item.serviceCode)}</Td>
             <Td priority={2} className="whitespace-nowrap"><Mono>{item.originJurisdictionCode} → {item.destinationJurisdictionCode}</Mono></Td>
             <Td priority={3}>{item.adultSignature ? 'Required' : 'Not required'}</Td>
             <Td priority={3}>
               {Array.isArray(item.packageMarkings) && item.packageMarkings.length > 0
-                ? item.packageMarkings.join(', ')
+                ? item.packageMarkings.map((marking: string) => label(PACKAGE_MARKING_LABELS, marking)).join(', ')
                 : <span className="text-muted-foreground">None</span>}
             </Td>
             <Td priority={2} className="whitespace-nowrap"><OrderLink order={item.order} cartId={item.cart?.id} /></Td>

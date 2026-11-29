@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ErrorLine } from '@/features/platform/components/compliance-form';
 import { Dot, ListBand, SectionTitle, type DotTone } from '@/features/platform/components/vape-ui';
-import { DECISION_RESULT_LABELS, regulatedLabel } from '@/features/keystone/regulated/labels';
+import { CARRIER_CODE_LABELS, CARRIER_SERVICE_LABELS, DECISION_RESULT_LABELS, PACKAGE_MARKING_LABELS, regulatedLabel } from '@/features/keystone/regulated/labels';
 import { cancelShippingLabel, type CarrierDecision, type FulfilmentEvidence as Evidence, type OrderLabel } from '../actions/label-evidence';
 
 const RESULT_TONES: Record<string, DotTone> = { allow: 'ok', deny: 'danger', manual_review: 'warn', expired: 'muted', revoked: 'muted' };
@@ -148,7 +148,7 @@ function Carrier({ decisions }: { decisions: CarrierDecision[] | { error: string
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <span className="flex min-w-0 items-baseline gap-2.5 text-sm font-medium text-foreground">
               <Dot tone={RESULT_TONES[decision.result] || 'muted'} />
-              <span className="truncate">{decision.carrierCode} {decision.serviceCode}</span>
+              <span className="truncate">{regulatedLabel(CARRIER_CODE_LABELS, decision.carrierCode)} · {regulatedLabel(CARRIER_SERVICE_LABELS, decision.serviceCode)}</span>
             </span>
             <span className="text-xs text-muted-foreground">{regulatedLabel(DECISION_RESULT_LABELS, decision.result)}</span>
           </div>
@@ -158,7 +158,7 @@ function Carrier({ decisions }: { decisions: CarrierDecision[] | { error: string
               {decision.adultSignature ? 'Required' : 'Not required'}
             </dd>
             <dt className="text-muted-foreground">Package markings</dt>
-            <dd className="break-words text-foreground">{decision.packageMarkings.length ? decision.packageMarkings.join(', ') : 'None'}</dd>
+            <dd className="break-words text-foreground">{decision.packageMarkings.length ? decision.packageMarkings.map(marking => regulatedLabel(PACKAGE_MARKING_LABELS, marking)).join(', ') : 'None'}</dd>
             <dt className="text-muted-foreground">Route</dt>
             <dd className="font-mono tabular-nums text-foreground">{decision.originJurisdictionCode} to {decision.destinationJurisdictionCode}</dd>
             {decision.rateId && (

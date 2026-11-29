@@ -241,3 +241,18 @@ export const REASON_CODE_LABELS: Record<string, string> = {
   ACCEPTED: "Accepted",
   REJECTED: "Rejected",
 };
+
+// Carrier eligibility decisions.
+
+export const CARRIER_CODE_LABELS: Record<string, string> = {
+  store_arranged: "Store-arranged delivery",
+  store_pickup: "Store pickup",
+};
+
+export const CARRIER_SERVICE_LABELS: Record<string, string> = {
+  adult_signature_21_plus: "Adult signature 21+",
+};
+
+export const PACKAGE_MARKING_LABELS: Record<string, string> = {
+  PACT_REQUIRED_MARKING: "PACT Act package marking",
+};
