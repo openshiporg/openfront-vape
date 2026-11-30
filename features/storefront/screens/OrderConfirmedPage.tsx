@@ -1,14 +1,15 @@
 import { retrieveOrder } from "@/features/storefront/lib/data/orders"
 import OrderCompletedTemplate from "@/features/storefront/modules/order/templates/order-completed-template"
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { getUser } from "@/features/storefront/lib/data/user"
 import { MainNotFoundMetadata } from "@/features/storefront/screens/MainLayout"
 import type { StoreOrder } from "@/features/storefront/types/storefront"
 import SkeletonOrderConfirmed from "@/features/storefront/modules/skeletons/templates/skeleton-order-confirmed"
 
 // Add searchParams to Props
 type Props = {
-  params: Promise<{ id: string }>
+  params: Promise<{ id: string; countryCode: string }>
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
@@ -38,6 +39,8 @@ export async function OrderConfirmedPage({ params: paramsPromise, searchParams: 
   const order: StoreOrder | null = await retrieveOrder(params.id, secretKey).catch(() => null)
 
   if (!order) {
+    // A signed-out customer following their order link is asked to sign in, then sees the order.
+    if (!secretKey && !(await getUser())) redirect(`/${params.countryCode}/account/orders/details/${encodeURIComponent(params.id)}`)
     return notFound()
   }
 
