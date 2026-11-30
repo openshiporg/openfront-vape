@@ -191,3 +191,14 @@ h3.tiptap-heading + h2.tiptap-heading {
 		font-size: 16px;
 	}
 }
+
+/* On a phone every control is at least 44px, so it can be hit with a thumb. Small boxes that
+   are not buttons (checkboxes, switches, radios, sliders) keep their own size. */
+@media (max-width: 639px) {
+	button:not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not([role="slider"]):not([role="menuitemcheckbox"]),
+	[role="tab"],
+	a[data-slot="button"] {
+		min-height: 44px;
+		min-width: 44px;
+	}
+}
