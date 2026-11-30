@@ -197,8 +197,20 @@ h3.tiptap-heading + h2.tiptap-heading {
 @media (max-width: 639px) {
 	button:not([role="checkbox"]):not([role="switch"]):not([role="radio"]):not([role="slider"]):not([role="menuitemcheckbox"]),
 	[role="tab"],
+	[role="button"],
 	a[data-slot="button"] {
 		min-height: 44px;
 		min-width: 44px;
+	}
+	/* Links laid out as blocks (list rows, table names, "Fulfil", tabs) get a 44px row with the text
+	   centred. Inline text links are unaffected: min-height does nothing on inline boxes. */
+	a {
+		min-height: 44px;
+		align-content: center;
+	}
+	input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
+	select,
+	summary {
+		min-height: 44px;
 	}
 }
