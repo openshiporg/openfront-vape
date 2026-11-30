@@ -218,7 +218,7 @@ export async function OverviewPage() {
                           </Link>
                         </Td>
                         <Td><StatusWord tone={partial ? 'warn' : 'info'}>{partial ? 'Partially fulfilled' : 'To fulfill'}</StatusWord></Td>
-                        <Td priority={2}><span className="block max-w-[11rem] truncate">{order.email}</span></Td>
+                        <Td priority={2}><span className="block max-w-[8rem] truncate">{order.email}</span></Td>
                         <Td align="right" className="whitespace-nowrap font-mono text-[12px]">{order.total || ''}</Td>
                         <Td priority={3} align="right" className="whitespace-nowrap font-mono text-[12px]">{day(order.createdAt)}</Td>
                       </Tr>
