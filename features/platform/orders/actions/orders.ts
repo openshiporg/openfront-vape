@@ -330,7 +330,7 @@ export async function getOrderStatusCounts() {
       completed: ordersCount(where: { status: { equals: completed } })
       archived: ordersCount(where: { status: { equals: archived } })
       canceled: ordersCount(where: { status: { equals: canceled } })
-      all: ordersCount
+      all: ordersCount(where: { status: { not: { equals: archived } } })
     }
   `;
 

@@ -58,6 +58,10 @@ export async function OrderListPage({ searchParams }: PageProps) {
   if (Object.keys(filterWhere).length > 0) {
     whereConditions.push(filterWhere)
   }
+  // Archived orders are put away: "All" leaves them out, and the Archived tab shows them.
+  if (!searchParamsObj['!status_matches']) {
+    whereConditions.push({ status: { not: { equals: 'archived' } } })
+  }
 
   const where = whereConditions.length > 0 ? { AND: whereConditions } : {}
 
