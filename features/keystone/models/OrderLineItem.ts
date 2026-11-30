@@ -49,7 +49,8 @@ const checkUrlIsAccessible = async (url: string) => {
 export const OrderLineItem = list<Lists.OrderLineItem.TypeInfo>({
   access: {
     operation: {
-      query: permissions.canManageOrders,
+      // Anyone who can read an order can read what is in it.
+      query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
       create: () => false,
       update: () => false,
       delete: () => false,

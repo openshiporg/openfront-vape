@@ -29,6 +29,17 @@ const canManageUsers = ({ session }: { session?: { itemId?: string } }) => {
   return { id: { equals: session.itemId } };
 };
 
+// Reading: people with the read-users permission see everyone; staff who work orders see the
+// customers who placed orders (name, email, phone) so they know whose order it is.
+const canReadUserRecords = ({ session }: { session?: { itemId?: string } }) => {
+  if (!session?.itemId) return false;
+  if (permissions.canManageUsers({ session }) || permissions.canReadUsers({ session })) return true;
+  if (permissions.canReadOrders({ session }) || permissions.canManageOrders({ session })) {
+    return { OR: [{ id: { equals: session.itemId } }, { orders: { some: {} } }] };
+  }
+  return { id: { equals: session.itemId } };
+};
+
 export const User = list<Lists.User.TypeInfo>({
   access: {
     operation: {
@@ -38,7 +49,7 @@ export const User = list<Lists.User.TypeInfo>({
       delete: permissions.canManageUsers,
     },
     filter: {
-      query: canManageUsers,
+      query: canReadUserRecords,
       update: canManageUsers,
     },
   },

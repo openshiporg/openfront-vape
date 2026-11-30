@@ -19,6 +19,23 @@ const canManageAddresses = ({ session }: { session?: any }) => {
   return { user: { id: { equals: session?.itemId } } };
 };
 
+// Staff who work orders see the addresses an order ships or bills to; other saved
+// addresses stay with their owner and user managers.
+const canReadAddresses = ({ session }: { session?: any }) => {
+  if (!isSignedIn({ session })) return false;
+  if (permissions.canManageUsers({ session })) return true;
+  if (permissions.canReadOrders({ session }) || permissions.canManageOrders({ session })) {
+    return {
+      OR: [
+        { user: { id: { equals: session?.itemId } } },
+        { ordersUsingAsShippingAddress: { some: {} } },
+        { ordersUsingAsBillingAddress: { some: {} } },
+      ],
+    };
+  }
+  return { user: { id: { equals: session?.itemId } } };
+};
+
 export const Address = list<Lists.Address.TypeInfo>({
   access: {
     operation: {
@@ -28,7 +45,7 @@ export const Address = list<Lists.Address.TypeInfo>({
       delete: isSignedIn,
     },
     filter: {
-      query: canManageAddresses,
+      query: canReadAddresses,
       update: canManageAddresses,
       delete: canManageAddresses,
     }
