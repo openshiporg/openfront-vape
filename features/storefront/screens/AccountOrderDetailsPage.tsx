@@ -2,6 +2,7 @@ import { retrieveOrder } from "@/features/storefront/lib/data/orders"
 import OrderDetailsTemplate from "@/features/storefront/modules/order/templates/order-details-template"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { getUser } from "@/features/storefront/lib/data/user"
 import type { StoreOrder } from '@/features/storefront/types/storefront'
 
 type Props = {
@@ -14,6 +15,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const order: StoreOrder | null = await retrieveOrder(params.id, null).catch(() => null)
 
   if (!order) {
+    // Signed out: the sign-in form is shown here, so the tab says "Sign in".
+    if (!(await getUser())) return { title: "Sign in", description: "Sign in to your account." }
     notFound()
   }
 
