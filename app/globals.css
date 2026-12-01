@@ -172,7 +172,7 @@
   .vp-pill[aria-disabled="true"] { color: #8b9692; text-decoration: line-through; cursor: not-allowed; }
   .vp-pill:focus-visible { outline: 2px solid hsl(var(--vp-h, 178) 62% 36%); outline-offset: 1px; }
   @media (max-width: 639px) {
-    .vp-pill { min-height: 40px; }
+    .vp-pill { min-height: 44px; min-width: 44px; }
   }
   .vp-window .vp-track { border-color: #2a3631; background: transparent; }
   .vp-window .vp-pill { color: #eef1ef; }
