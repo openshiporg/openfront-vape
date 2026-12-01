@@ -41,7 +41,7 @@ export default async function Footer({ branding }: { branding?: React.ReactNode 
     (c: any) => !c.parentCategory && !c.isInternal && c.isActive !== false
   )
 
-  const link = "inline-flex min-h-11 items-center text-[13px] text-white/85 underline-offset-4 hover:text-white hover:underline"
+  const link = "inline-flex min-h-11 min-w-11 items-center text-[13px] text-white/85 underline-offset-4 hover:text-white hover:underline"
 
   return (
     <>
