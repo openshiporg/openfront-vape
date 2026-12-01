@@ -226,6 +226,14 @@ h3.tiptap-heading + h2.tiptap-heading {
 	button[data-slot="checkbox"][data-state="checked"] {
 		box-shadow: inset 0 0 0 1px var(--primary);
 	}
+	/* Switches keep their 44x24 look; a transparent 10px top and bottom border makes the target 44 tall. */
+	button[role="switch"] {
+		height: 44px !important;
+		margin-block: -10px;
+		border-top: 10px solid transparent !important;
+		border-bottom: 10px solid transparent !important;
+		background-clip: padding-box;
+	}
 	input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]),
 	select,
 	summary {
