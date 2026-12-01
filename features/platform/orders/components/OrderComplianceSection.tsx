@@ -79,12 +79,12 @@ export async function OrderComplianceSection({ orderId }: { orderId: string }) {
             <div key={event.id} className="px-4 py-2.5">{body}</div>
           );
         })}
-        <Link
+        {result.success && result.canOpenLedger && <Link
           href="/dashboard/platform/compliance-ledger"
           className="flex items-center gap-1 px-4 py-2.5 text-xs font-medium text-foreground hover:bg-muted/40"
         >
           Compliance ledger <ArrowUpRight className="size-3.5" />
-        </Link>
+        </Link>}
       </ListBand>
     </section>
   );
