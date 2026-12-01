@@ -197,9 +197,8 @@ export function OrdersCreatePage() {
 
   // Calculate totals
   const subtotal = lineItems.reduce((sum, item) => sum + item.total, 0);
-  const shippingCost = 5.00; // Placeholder
-  const taxAmount = subtotal * 0.1; // 10% tax placeholder
-  const total = subtotal + shippingCost + taxAmount;
+  // Shipping and tax come from the store's real rates and the tax quote when the order is placed,
+  // so this screen shows only what it knows: the items. The placed order shows every figure.
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -342,23 +341,15 @@ export function OrdersCreatePage() {
               <SectionTitle>Totals</SectionTitle>
               <ListBand>
                 {[
-                  ["Subtotal", formatPrice(subtotal)],
-                  ["Shipping", formatPrice(shippingCost)],
-                  ["Tax", formatPrice(taxAmount)],
+                  ["Items", formatPrice(subtotal)],
+                  ["Shipping", "Shown on the order once placed"],
+                  ["Tax", "Shown on the order once placed"],
                 ].map(([name, value]) => (
                   <div key={name} className="flex justify-between gap-4 px-4 py-2.5 text-sm">
                     <span className="text-muted-foreground">{name}</span>
                     <span className="font-mono tabular-nums text-foreground">{value}</span>
                   </div>
                 ))}
-                <div className="flex justify-between gap-4 px-4 py-3 text-sm font-semibold">
-                  <span className="text-foreground">Total</span>
-                  <span className="font-mono tabular-nums text-foreground">{formatPrice(total)}</span>
-                </div>
-                <div className="flex justify-between gap-4 px-4 py-2.5 text-sm">
-                  <span className="text-muted-foreground">Paid</span>
-                  <span className="font-mono tabular-nums text-foreground">€0.00</span>
-                </div>
               </ListBand>
             </section>
 
