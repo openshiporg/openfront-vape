@@ -9,8 +9,8 @@ const spaceGrotesk = Space_Grotesk({
 
 const OpenfrontCTA = () => {
   return (
-    // In the page flow on phone so it never covers content; pinned to the corner from sm up.
-    <div className="flex justify-center pb-6 sm:fixed sm:right-4 sm:bottom-4 sm:z-50 sm:pb-0">
+    // In the page flow at every width (end of the footer), so it never covers prices or links.
+    <div className="flex justify-center pb-6">
       <a
         href="https://www.openship.org"
         target="_blank"
