@@ -94,6 +94,8 @@ export function OrderTable({ orders }: { orders: any[] }) {
           const pay = paymentState(order.paymentDetails);
           const ful = fulfilmentState(order.fulfillmentStatus);
           const pickup = isPickupOrder(order);
+          const pickupTime = pickup ? readOrderPickupTime(order.metadata) : null;
+          const pickupText = pickup ? (pickupTime ? `Pickup ${pickupTime.label}` : "Store pickup, ASAP") : null;
           return (
             <Tr key={order.id}>
               <Td className="whitespace-nowrap">
@@ -110,12 +112,12 @@ export function OrderTable({ orders }: { orders: any[] }) {
               </Td>
               <Td className="max-w-[14rem]">
                 <div className="truncate text-foreground">{customerName(order)}</div>
-                <div className="truncate text-[12px] text-muted-foreground lg:hidden">
-                  {pickup ? "Store pickup" : shipToRegion(order.shippingAddress) ?? "No address"}
+                <div className="truncate text-[12px] text-muted-foreground lg:hidden" data-testid={pickup ? "table-pickup-time" : undefined}>
+                  {pickupText ?? shipToRegion(order.shippingAddress) ?? "No address"}
                 </div>
               </Td>
               <Td priority={3} className="max-w-[12rem] truncate text-muted-foreground">
-                {pickup ? "Store pickup" : shipToRegion(order.shippingAddress) ?? "No address"}
+                {pickupText ?? shipToRegion(order.shippingAddress) ?? "No address"}
               </Td>
               <Td priority={2}>
                 <StatusWord tone={orderStatusTone(order.status)}>{orderStatusLabel(order.status)}</StatusWord>
