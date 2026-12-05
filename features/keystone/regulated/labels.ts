@@ -187,6 +187,7 @@ export const COMPLIANCE_EVENT_LABELS: Record<string, string> = {
   "tax.commit_acknowledged": "Tax commit acknowledged",
   "tax.reversal_acknowledged": "Tax reversal acknowledged",
   "regulated.return_refunded": "Regulated return refunded",
+  "regulated.pickup_id_checked": "Photo ID checked at pickup",
   "merchant.emergency_stop": "Emergency stop",
   "evidence.inventory_exported": "Evidence inventory exported",
   "report.generated": "Report generated",
@@ -196,6 +197,7 @@ export const COMPLIANCE_EVENT_LABELS: Record<string, string> = {
 /** Reason codes written by the decision engine, the store release gate and the readiness check. */
 export const REASON_CODE_LABELS: Record<string, string> = {
   MERCHANT_NOT_ACTIVE: "Merchant profile not active",
+  COUNTER_ID_21_PLUS_VERIFIED: "ID checked at the counter, 21 or older",
   MERCHANT_KILL_SWITCH_ACTIVE: "Kill switch on",
   PACT_REGISTRATION_NOT_RECORDED: "PACT registration not recorded",
   DESTINATION_JURISDICTION_UNRESOLVED: "Destination jurisdiction unknown",
