@@ -1,6 +1,7 @@
 import { permissions } from "../access";
 import { isCurrentEvidence } from "../../regulated-commerce/core/decision-engine";
 import { releaseBlockers } from "../../regulated-commerce/core/release-gate";
+import { TAX_KINDS } from "../../regulated-commerce/providers/builtin/tax-store-rate";
 
 export default async function regulatedCommerceReadiness(_root: unknown, _args: unknown, context: any) {
   const canRead = permissions.canReadCompliance({ session: context.session }) || permissions.canManageCompliance({ session: context.session });
@@ -44,8 +45,21 @@ export default async function regulatedCommerceReadiness(_root: unknown, _args: 
       ? "recorded_active"
       : "unconfigured",
   }));
+  // Checkout prices tax from the store's own rates for the destination state and refuses the
+  // sale when a launch state has none, so name each launch state that is still missing one.
+  const launchCodes: string[] = Array.from(new Set(activeProfiles.flatMap((profile: any) =>
+    (profile.launchJurisdictions || []).map((entry: any) => String(entry.code || "").toUpperCase()).filter(Boolean))));
+  const taxRows = launchCodes.length
+    ? await sudo.prisma.taxRate.findMany({ select: { metadata: true } })
+    : [];
+  const taxedCodes = new Set(taxRows.flatMap((row: any) => {
+    const meta = row.metadata && typeof row.metadata === "object" ? row.metadata : {};
+    return TAX_KINDS.includes(meta.kind) && meta.jurisdictionCode ? [String(meta.jurisdictionCode).toUpperCase()] : [];
+  }));
+  const untaxedLaunchCodes = launchCodes.filter((code) => !taxedCodes.has(code));
   const blockers = [
     ...gateBlockers,
+    ...untaxedLaunchCodes.map((code) => `STORE_TAX_RATE_REQUIRED:${code}`),
     ...(activeProfiles.length === 1 ? [] : ["EXACTLY_ONE_ACTIVE_MERCHANT_PROFILE_REQUIRED"]),
     ...(activeRuleSets.length ? [] : ["ACTIVE_REVIEWED_POLICY_REQUIRED"]),
     ...(usableClassifications.length ? [] : ["CURRENT_PRODUCT_AND_FEDERAL_AUTHORITY_REQUIRED"]),

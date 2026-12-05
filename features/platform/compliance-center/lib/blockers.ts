@@ -51,6 +51,16 @@ function profileHref(profiles: BlockerProfile[], pick?: (profile: BlockerProfile
 export function describeBlocker(code: string, context: { missingInfo?: string[]; profiles?: BlockerProfile[] } = {}): Blocker {
   const missingInfo = context.missingInfo ?? [];
   const profiles = context.profiles ?? [];
+  const taxState = code.match(/^STORE_TAX_RATE_REQUIRED:(.+)$/)?.[1];
+  if (taxState) {
+    return {
+      code, step: 3.5, severity: MISSING,
+      title: `Sales tax rate for ${taxState}`,
+      detail: `Checkout refuses orders to ${taxState} until the store has its tax rate. Add a tax rate on the United States region with metadata {"kind": "sales", "jurisdictionCode": "${taxState.toLowerCase()}"}.`,
+      href: '/dashboard/tax-rates/create',
+      action: 'Add tax rate',
+    };
+  }
   switch (code) {
     case 'KILL_SWITCH_ENABLED': {
       const stopped = profiles.filter(profile => profile.killSwitch);
