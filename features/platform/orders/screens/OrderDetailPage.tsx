@@ -6,6 +6,7 @@ import { keystoneClient } from '@/features/dashboard/lib/keystoneClient';
 import { OrderComplianceSection } from '../components/OrderComplianceSection';
 import { PickupOrderActions } from '../components/PickupOrderActions';
 import { readOrderPickupTime } from '@/features/storefront/lib/pickup/store-pickup';
+import { getPickupState } from '../actions/pickup-state';
 
 interface OrderPageParams {
   params: Promise<{
@@ -32,6 +33,8 @@ export async function OrderDetailPage({ params }: OrderPageParams) {
   const auth = await keystoneClient(`{ authenticatedItem { ... on User { role { canManageReturns canManagePayments } } } }`);
   const role = auth.success ? auth.data?.authenticatedItem?.role : null;
   const canRefund = !!(role?.canManageReturns && role?.canManagePayments);
+
+  const pickup = isPickup ? await getPickupState(order.id) : null;
 
   const uiConfig = {
     hideDelete: false,
@@ -62,8 +65,9 @@ export async function OrderDetailPage({ params }: OrderPageParams) {
               orderId={order.id}
               status={order.status}
               isPickup={isPickup}
-              payAtPickupPending={Boolean(order.payments?.some((payment: any) => payment.status === 'pending'))}
-              paid={Boolean(order.payments?.some((payment: any) => payment.status === 'captured'))}
+              payAtPickupPending={pickup ? pickup.payAtPickupPending : Boolean(order.payments?.some((payment: any) => payment.status === 'pending'))}
+              paid={pickup ? pickup.paid : Boolean(order.payments?.some((payment: any) => payment.status === 'captured'))}
+              canHandOver={pickup?.canHandOver ?? false}
               handedOver={order.status === 'completed'}
               pickupTime={isPickup ? readOrderPickupTime(order.metadata) : null}
             />

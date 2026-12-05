@@ -27,6 +27,7 @@ export function PickupOrderActions({
   paid = false,
   handedOver = false,
   pickupTime = null,
+  canHandOver = true,
 }: {
   orderId: string;
   status: string;
@@ -35,6 +36,7 @@ export function PickupOrderActions({
   paid?: boolean;
   handedOver?: boolean;
   pickupTime?: { at: string; label: string; adjusted?: boolean } | null;
+  canHandOver?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState('');
@@ -43,7 +45,8 @@ export function PickupOrderActions({
   const [idType, setIdType] = useState('drivers_license');
   const [pending, startTransition] = useTransition();
   const open = status === 'pending' || status === 'requires_action';
-  const readyForHandover = isPickup && status === 'pending' && paid && !payAtPickupPending;
+  const paidAwaitingPickup = isPickup && status === 'pending' && paid && !payAtPickupPending;
+  const readyForHandover = paidAwaitingPickup && canHandOver;
 
   if (isPickup && handedOver) {
     return (
@@ -77,7 +80,9 @@ export function PickupOrderActions({
           ? 'Unpaid. The customer pays at the counter and shows photo ID (21+).'
           : readyForHandover
             ? 'Paid, ready for pickup. Check photo ID (21+) before handing it over.'
-            : 'Open order'}
+            : paidAwaitingPickup
+              ? 'Paid, ready for pickup. Handing it over needs a role that can fulfil orders, such as Store Manager.'
+              : 'Open order'}
       </p>
       {readyForHandover && (
         <div className="flex flex-col gap-2">
