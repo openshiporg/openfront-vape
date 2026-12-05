@@ -13,6 +13,8 @@ import {
   matchesCurrentAcceptedCheckoutSnapshot,
 } from "./accepted-compliance-snapshot";
 import { shopperError } from "../lib/shopperError";
+import { cartIsPickup } from "../regulated/pickup";
+import { resolveOrderPickupTime } from "../../storefront/lib/pickup/store-pickup";
 
 // Checkout writes the order through Prisma, so Keystone hooks (and the Order webhook
 // enricher) never run for it: order.created is built here and must carry everything
@@ -289,6 +291,12 @@ async function commitOrderFromCart(cart: any, sudo: any): Promise<{ orderId: str
       });
     }
 
+    // Store pickup: the time the shopper chose (or the first open time when it has passed or the
+    // counter is closed). Never refuses here: the order is already reserved or paid for.
+    const { pickupTime: chosenPickupTime, ...cartMetadata } = (cart.metadata && typeof cart.metadata === "object" && !Array.isArray(cart.metadata) ? cart.metadata : {}) as Record<string, unknown>;
+    const pickupTime = cartIsPickup(cart)
+      ? resolveOrderPickupTime((await tx.store.findFirst({ select: { metadata: true } }))?.metadata, chosenPickupTime)
+      : null;
     const order = await tx.order.create({
       data: {
         cart: { connect: { id: cart.id } },
@@ -304,7 +312,7 @@ async function commitOrderFromCart(cart: any, sudo: any): Promise<{ orderId: str
         status: "pending",
         displayId: await nextOrderDisplayId(tx),
         taxRate: cart.region.taxRate || 0,
-        metadata: { ...(cart.metadata || {}), commercialSnapshot },
+        metadata: { ...cartMetadata, commercialSnapshot, ...(pickupTime ? { pickupTime } : {}) },
         secretKey,
         events: {
           create: {

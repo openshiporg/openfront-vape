@@ -4,6 +4,7 @@ import { keystoneClient } from '@/features/dashboard/lib/keystoneClient';
 import { revalidatePath } from 'next/cache';
 import { normalizeStoreLogoColor } from '../lib/store-logo';
 import { sanitizeStoreLogoSvg } from '@/features/keystone/utils/storeLogo';
+import { mergeStorePickup, validateStorePickup } from '@/features/storefront/lib/pickup/store-pickup';
 import { mergeStoreInfo, publishPolicies, validateStoreInfo, missingPolicies, type StoreBusiness, type StorePolicies } from '../lib/store-info';
 
 export async function getStoreSettings() {
@@ -61,8 +62,9 @@ export async function updateStoreSettings(storeId: string, data: {
   homepageDescription?: string;
   business?: StoreBusiness;
   policies?: StorePolicies;
+  pickup?: { hours: Record<string, string>; timeZone: string; leadMinutes: number | string; closedDates: string };
 }) {
-  const { business, policies, ...fields } = data;
+  const { business, policies, pickup, ...fields } = data;
   // Sanitize SVG before saving to prevent XSS attacks
   const sanitizedData: Record<string, unknown> = {
     ...fields,
@@ -88,6 +90,18 @@ export async function updateStoreSettings(storeId: string, data: {
       return { success: false, error: current.error };
     }
     sanitizedData.metadata = mergeStoreInfo(current.data?.store?.metadata, business, policies);
+  }
+
+  if (pickup) {
+    const problems = validateStorePickup(pickup);
+    if (problems.length) return { success: false, error: problems.join('. ') };
+    let base = sanitizedData.metadata;
+    if (!base) {
+      const current = await keystoneClient(`query StoreMetadata($id: ID!) { store(where: { id: $id }) { id metadata } }`, { id: storeId });
+      if (!current.success) return { success: false, error: current.error };
+      base = current.data?.store?.metadata;
+    }
+    sanitizedData.metadata = mergeStorePickup(base, pickup);
   }
 
   const mutation = `

@@ -1358,3 +1358,24 @@ export async function placeOrder(paymentSessionId?: string) {
     return { success: false as const, error: await checkoutErrorMessage(error) };
   }
 }
+
+/** Store pickup: save "as soon as possible" (empty) or one of the offered pickup times on the cart. */
+export async function setPickupTime(pickupAt: string | null): Promise<{ ok: true } | { ok: false; error: string }> {
+  const cartId = await getCartId();
+  if (!cartId) return { ok: false, error: "Your bag has expired. Add your items again." };
+  try {
+    await openfrontClient.request(
+      gql`
+        mutation SetPickupTime($cartId: ID!, $pickupAt: String) {
+          setActiveCartPickupTime(cartId: $cartId, pickupAt: $pickupAt)
+        }
+      `,
+      { cartId, pickupAt: pickupAt || null },
+      await getAuthHeaders()
+    );
+    revalidateTag("cart");
+    return { ok: true };
+  } catch (error: any) {
+    return { ok: false, error: error?.response?.errors?.[0]?.message || "That pickup time could not be saved. Choose another time." };
+  }
+}

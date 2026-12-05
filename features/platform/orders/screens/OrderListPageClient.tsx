@@ -139,6 +139,7 @@ export function OrderListPageClient({
     fulfillmentStatus
     paymentDetails
     shippingMethods { id shippingOption { id data } }
+    metadata
     currency {
       id
       code

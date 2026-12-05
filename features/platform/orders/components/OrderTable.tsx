@@ -1,5 +1,6 @@
 "use client";
 
+import { pickupIsLater, readOrderPickupTime } from '@/features/storefront/lib/pickup/store-pickup';
 import { useState } from "react";
 import Link from "next/link";
 import { MoreHorizontal } from "lucide-react";
@@ -161,6 +162,8 @@ export function OrderQueue({ orders }: { orders: any[] }) {
         {orders.map((order) => {
           const held = isHeld(order);
           const pickup = isPickupOrder(order);
+          const pickupTime = pickup ? readOrderPickupTime(order.metadata) : null;
+          const later = pickupIsLater(pickupTime);
           return (
             <Tr key={order.id}>
               <Td className="whitespace-nowrap">
@@ -174,9 +177,12 @@ export function OrderQueue({ orders }: { orders: any[] }) {
               <Td>
                 {held ? (
                   <StatusWord tone="warn">Held, needs action</StatusWord>
+                ) : later ? (
+                  <StatusWord tone="info">Scheduled pickup</StatusWord>
                 ) : (
                   <StatusWord tone="ok">{pickup ? "Paid, ready for pickup" : "Paid, ready to ship"}</StatusWord>
                 )}
+                {pickupTime && <span className="block text-[12px] text-muted-foreground" data-testid="queue-pickup-time">Pickup {pickupTime.label}</span>}
               </Td>
               <Td priority={2} className="whitespace-nowrap tabular-nums text-muted-foreground">
                 {ageLabel(order.createdAt)}

@@ -1,6 +1,8 @@
 "use client"
 
-import { setShippingMethod } from "@/features/storefront/lib/data/cart"
+import { setPickupTime, setShippingMethod } from "@/features/storefront/lib/data/cart"
+import PickupTime from "@/features/storefront/modules/checkout/components/pickup-time"
+import type { OrderPickupTime, PickupTimes } from "@/features/storefront/lib/pickup/store-pickup"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
@@ -32,11 +34,14 @@ interface ShippingProps {
     billingAddress: any;
     email: string;
     shipping: string;
+    pickupTime?: OrderPickupTime | { asap: true } | null;
   };
   availableShippingMethods: ShippingOption[] | null
   nextStep?: "age" | "payment"
   /** False when no card provider is set up, so only pay-in-store pickup can be paid. */
   deliveryCardAvailable?: boolean
+  /** Counter hours turned into pickup times; null when the store has posted none. */
+  pickupTimes?: PickupTimes | null
 }
 
 const Shipping: React.FC<ShippingProps> = ({
@@ -44,6 +49,7 @@ const Shipping: React.FC<ShippingProps> = ({
   availableShippingMethods,
   nextStep = "payment",
   deliveryCardAvailable = true,
+  pickupTimes = null,
 }) => {
   const pickupId = availableShippingMethods?.find((option) => option.data?.pickup === true)?.id ?? null
   // Without card payment a delivery order cannot be paid; steer to pickup, which is paid at the counter.
@@ -56,6 +62,16 @@ const Shipping: React.FC<ShippingProps> = ({
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [selectedOption, setSelectedOption] = useState<string | null>(initialOption)
+  const offered = pickupTimes?.groups.flatMap((group) => group.slots) ?? []
+  const savedAt = cart?.pickupTime && "at" in cart.pickupTime ? cart.pickupTime.at : null
+  const savedOffered = Boolean(savedAt && offered.some((slot) => slot.value === savedAt))
+  const [pickupLater, setPickupLater] = useState(savedOffered || !pickupTimes?.openNow)
+  const [pickupChosen, setPickupChosen] = useState(savedOffered ? (savedAt as string) : offered[0]?.value ?? "")
+  // A time that has passed while the page was open falls back to the earliest one still offered.
+  const pickupValue = offered.some((slot) => slot.value === pickupChosen) ? pickupChosen : offered[0]?.value ?? ""
+  const pickupSelected = Boolean(selectedOption && selectedOption === pickupId)
+  const pickupScheduling = offered.length > 0 && (pickupLater || !pickupTimes?.openNow)
+  const savedPickupText = cart?.pickupTime && "at" in cart.pickupTime ? cart.pickupTime.label : cart?.pickupTime ? "As soon as possible" : null
 
   const searchParams = useSearchParams() ?? new URLSearchParams()
   const router = useRouter()
@@ -73,6 +89,15 @@ const Shipping: React.FC<ShippingProps> = ({
     setIsLoading(true)
     try {
       await setShippingMethod(selectedOption)
+      if (pickupSelected && pickupTimes) {
+        const saved = await setPickupTime(pickupScheduling ? pickupValue : null)
+        if (!saved.ok) {
+          setError(saved.error)
+          // Load the times offered now (one may have just passed).
+          router.refresh()
+          return
+        }
+      }
       router.push(pathname + "?step=" + nextStep, { scroll: false })
     } catch (err: any) {
       setError(checkoutErrorText(err))
@@ -176,6 +201,10 @@ const Shipping: React.FC<ShippingProps> = ({
             </RadioGroup>
           </div>
 
+          {pickupSelected && pickupTimes && (
+            <PickupTime times={pickupTimes} later={pickupLater} value={pickupValue} onLater={setPickupLater} onChoose={(value) => { setPickupLater(true); setPickupChosen(value) }} />
+          )}
+
           <div>
             <button
               type="button"
@@ -201,6 +230,9 @@ const Shipping: React.FC<ShippingProps> = ({
                 {cart.shippingMethods[0].shippingOption.name}{" "}
                 <span className="font-vp-mono text-[13px] text-vp-ink">{cart.shipping}</span>
               </p>
+              {cart.shippingMethods[0]?.shippingOption?.id === pickupId && savedPickupText && (
+                <p data-testid="pickup-time-summary">Pickup: {savedPickupText}</p>
+              )}
             </StepFact>
           </div>
         )

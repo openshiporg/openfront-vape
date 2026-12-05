@@ -26,6 +26,7 @@ export function PickupOrderActions({
   isPickup = false,
   paid = false,
   handedOver = false,
+  pickupTime = null,
 }: {
   orderId: string;
   status: string;
@@ -33,6 +34,7 @@ export function PickupOrderActions({
   isPickup?: boolean;
   paid?: boolean;
   handedOver?: boolean;
+  pickupTime?: { at: string; label: string; adjusted?: boolean } | null;
 }) {
   const router = useRouter();
   const [error, setError] = useState('');
@@ -65,6 +67,11 @@ export function PickupOrderActions({
 
   return (
     <section aria-label="Pickup actions" className="flex flex-col gap-3 rounded-md border bg-card p-4">
+      <p className="text-sm text-foreground" data-testid="pickup-time">
+        <span className="text-muted-foreground">Pickup time: </span>
+        <span className="font-medium">{pickupTime ? pickupTime.label : 'As soon as possible'}</span>
+        {pickupTime?.adjusted && <span className="text-muted-foreground"> (first open time; the time chosen had passed)</span>}
+      </p>
       <p className="text-sm font-medium text-foreground">
         {payAtPickupPending
           ? 'Unpaid. The customer pays at the counter and shows photo ID (21+).'

@@ -41,6 +41,7 @@ type OrderWithShipping = {
   shippingTotal?: number | null; // Correct field name
   region?: StoreRegion | null;
   shipping: number | string;
+  pickupTime?: { at: string; label: string } | null;
 };
 
 type ShippingDetailsProps = {
@@ -85,6 +86,11 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
             {order.shippingMethods?.[0]?.shippingOption?.name}{" "}
             <span className="font-vp-mono text-[13px] text-vp-ink">{order.shipping}</span>
           </p>
+          {pickup && (
+            <p className="text-[14px] leading-[20px] text-vp-ink" data-testid="pickup-time-summary">
+              Pickup time: <span className="font-medium">{order.pickupTime?.label ?? "As soon as possible"}</span>
+            </p>
+          )}
           <p className="text-[13px] leading-[18px] text-vp-ink-3">
             {pickup ? (option?.data?.instructions || "Collect in store with photo ID (21+).") : "Adult signature may be required"}
           </p>

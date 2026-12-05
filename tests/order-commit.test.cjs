@@ -29,6 +29,8 @@ function load(env, mail) {
     '../regulated/enforcement': { evaluateCartCompliance: async () => ({ regulated: false }) },
     '../lib/shopperError': { shopperError: (message, code) => Object.assign(new Error(message), { extensions: { code } }) },
     './accepted-compliance-snapshot': { acceptedCheckoutEvidenceWhere: () => ({}), matchesCurrentAcceptedCheckoutSnapshot: () => true },
+    '../regulated/pickup': require('../features/keystone/regulated/pickup.ts'),
+    '../../storefront/lib/pickup/store-pickup': require('../features/storefront/lib/pickup/store-pickup.ts'),
   };
   vm.runInNewContext(output, {
     module, exports: module.exports, process: { env }, Date, Math, Promise, Error, Object, Array, Number,
@@ -66,6 +68,7 @@ function env({ failTx = false, existing = false, smtp = true, mail } = {}) {
     cart: { update: async () => ({}) },
     address: { findUnique: async () => null },
     notification: { create: async () => ({}) },
+    store: { findFirst: async () => state.store ?? null },
   };
   const prisma = {
     ...tx,
@@ -157,4 +160,22 @@ test('SMTP not configured: no send, notification marked skipped', async () => {
   await mod.createOrderFromCartAtomically(cart({ user: GUEST }), sudo);
   assert.equal(state.mailCalls.length, 0);
   assert.equal(state.notif.data.status, 'skipped_not_configured');
+});
+
+test('store pickup: the chosen time goes on the order; a passed or ASAP-while-closed time moves to the first open time', async () => {
+  const pickupMethod = [{ id: 'sm', shippingOption: { id: 'po', data: { pickup: true } } }];
+  const hours = { monday: '10am - 7pm', tuesday: '10am - 7pm', wednesday: '10am - 7pm', thursday: '10am - 7pm', friday: '10am - 7pm', saturday: '10am - 7pm', sunday: 'Closed' };
+  const { state, sudo, mod } = env();
+  state.store = { metadata: { pickup: { hours, timeZone: 'America/New_York', leadMinutes: 30, closedDates: [] } } };
+  await mod.createOrderFromCartAtomically(cart({ user: GUEST, shippingMethods: pickupMethod, metadata: { pickupTime: { asap: true }, other: 1 } }), sudo);
+  const placed = state.orderData.metadata.pickupTime;
+  assert.equal(state.orderData.metadata.other, 1);
+  const { pickupTimesFor } = require('../features/storefront/lib/pickup/store-pickup.ts');
+  if (pickupTimesFor(state.store.metadata).openNow) assert.equal(placed, undefined); // ASAP while open stays ASAP
+  else assert.ok(placed && placed.adjusted && new Date(placed.at).getTime() > Date.now());
+  // Shipping carts never get a pickup time.
+  const ship = env();
+  ship.state.store = state.store;
+  await ship.mod.createOrderFromCartAtomically(cart({ user: GUEST, metadata: { pickupTime: { asap: true } } }), ship.sudo);
+  assert.equal(ship.state.orderData.metadata.pickupTime, undefined);
 });

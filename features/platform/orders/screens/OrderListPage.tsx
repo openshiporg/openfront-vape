@@ -123,6 +123,7 @@ export async function OrderListPage({ searchParams }: PageProps) {
     fulfillmentStatus
     paymentDetails
     shippingMethods { id shippingOption { id data } }
+    metadata
     currency {
       id
       code

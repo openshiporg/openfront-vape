@@ -5,6 +5,7 @@ import { getOrder } from '@/features/platform/orders/actions';
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient';
 import { OrderComplianceSection } from '../components/OrderComplianceSection';
 import { PickupOrderActions } from '../components/PickupOrderActions';
+import { readOrderPickupTime } from '@/features/storefront/lib/pickup/store-pickup';
 
 interface OrderPageParams {
   params: Promise<{
@@ -64,6 +65,7 @@ export async function OrderDetailPage({ params }: OrderPageParams) {
               payAtPickupPending={Boolean(order.payments?.some((payment: any) => payment.status === 'pending'))}
               paid={Boolean(order.payments?.some((payment: any) => payment.status === 'captured'))}
               handedOver={order.status === 'completed'}
+              pickupTime={isPickup ? readOrderPickupTime(order.metadata) : null}
             />
             <OrderComplianceSection orderId={order.id} />
           </>

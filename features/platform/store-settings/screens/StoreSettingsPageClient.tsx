@@ -25,6 +25,8 @@ import { Code } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ListBand, SectionTitle, StatusWord } from '@/features/platform/components/vape-ui';
+import { readStorePickup } from '@/features/storefront/lib/pickup/store-pickup';
+import { STOREFRONT_DAYS } from '@/features/storefront/lib/pickup/days';
 import {
   POLICY_PAGES,
   readStoreBusiness,
@@ -68,6 +70,7 @@ export function StoreSettingsPageClient({
   const [business, setBusiness] = useState<StoreBusiness>(() => readStoreBusiness(initialData?.metadata));
   const [licenses, setLicenses] = useState(() => readStoreBusiness(initialData?.metadata).licenses.join('\n'));
   const [policies, setPolicies] = useState<StorePolicies>(() => readStorePolicies(initialData?.metadata));
+  const [pickup, setPickup] = useState(() => { const saved = readStorePickup(initialData?.metadata); return { hours: saved.hours as Record<string, string>, timeZone: saved.timeZone, leadMinutes: String(saved.leadMinutes), closedDates: saved.closedDates.join(', ') }; });
   const [isLoading, setIsLoading] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishedAt, setPublishedAt] = useState<string | null>(() => readPublishedPolicies(initialData?.metadata)?.publishedAt ?? null);
@@ -91,6 +94,7 @@ export function StoreSettingsPageClient({
       homepageDescription,
       business: { ...business, licenses: licenses.split('\n') },
       policies,
+      pickup,
     });
 
     if (result.success) {
@@ -405,6 +409,45 @@ export function StoreSettingsPageClient({
                 rows={3}
                 className={`${area} font-mono text-xs`}
               />
+            </div>
+          </ListBand>
+        </section>
+
+        <section>
+          <SectionTitle>Store pickup hours</SectionTitle>
+          <p className="px-4 pb-2 text-sm text-muted-foreground">
+            When shoppers can collect a &ldquo;Reserve online, pay in store&rdquo; order. With hours set, checkout offers
+            &ldquo;as soon as possible&rdquo; while the counter is open, or a 15-minute pickup time on any of the next seven days;
+            while it is closed the next open times are offered. Write each day like &ldquo;10am &ndash; 7pm&rdquo; or &ldquo;Closed&rdquo;.
+            Leave every day blank to keep pickup as &ldquo;ready when the store has it ready&rdquo;.
+          </p>
+          <ListBand>
+            {STOREFRONT_DAYS.map((day) => (
+              <div key={day} className={row}>
+                <Label htmlFor={`pickup-${day}`} className="text-sm capitalize text-muted-foreground">{day}</Label>
+                <Input
+                  id={`pickup-${day}`}
+                  value={pickup.hours[day] ?? ''}
+                  placeholder="10am – 7pm"
+                  onChange={(e) => setPickup((prev) => ({ ...prev, hours: { ...prev.hours, [day]: e.target.value } }))}
+                  className={field}
+                />
+              </div>
+            ))}
+            <div className={row}>
+              <Label htmlFor="pickup-timezone" className="text-sm text-muted-foreground">Time zone</Label>
+              <Input id="pickup-timezone" value={pickup.timeZone} placeholder="America/New_York" onChange={(e) => setPickup((prev) => ({ ...prev, timeZone: e.target.value }))} className={field} />
+            </div>
+            <div className={row}>
+              <Label htmlFor="pickup-lead" className="text-sm text-muted-foreground">Lead time (minutes)</Label>
+              <Input id="pickup-lead" type="number" inputMode="numeric" min={0} max={240} value={pickup.leadMinutes} onChange={(e) => setPickup((prev) => ({ ...prev, leadMinutes: e.target.value }))} className={field} />
+            </div>
+            <div className={rowTop}>
+              <Label htmlFor="pickup-closed" className="text-sm sm:pt-2.5 text-muted-foreground">
+                Closed dates
+                <span className="block text-xs">Holidays, YYYY-MM-DD</span>
+              </Label>
+              <Textarea id="pickup-closed" value={pickup.closedDates} placeholder="2026-12-25, 2027-01-01" onChange={(e) => setPickup((prev) => ({ ...prev, closedDates: e.target.value }))} rows={2} className={`${area} font-mono text-xs`} />
             </div>
           </ListBand>
         </section>

@@ -13,6 +13,20 @@
         "licenses": [
           "FL DBPR tobacco retail permit: on file"
         ]
+      },
+      "pickup": {
+        "hours": {
+          "monday": "10am - 7pm",
+          "tuesday": "10am - 7pm",
+          "wednesday": "10am - 7pm",
+          "thursday": "10am - 7pm",
+          "friday": "10am - 7pm",
+          "saturday": "10am - 7pm",
+          "sunday": "Closed"
+        },
+        "timeZone": "America/New_York",
+        "leadMinutes": 30,
+        "closedDates": []
       }
     },
     "swapLinkTemplate": "https://cloudninevapor.com/swap/{id}",

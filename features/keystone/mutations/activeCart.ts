@@ -1,5 +1,6 @@
 import type { KeystoneContext } from "@keystone-6/core/types";
 import { assertCartAccess } from "../security/cart-access";
+import { readOrderPickupTime } from "../../storefront/lib/pickup/store-pickup";
 import { applyGiftCardsToCart } from "../checkout/cart-amount-due";
 import { currentRegulatedTaxQuote, evaluateCartCompliance } from "../regulated/enforcement";
 
@@ -16,6 +17,7 @@ async function activeCart(root: unknown, { cartId }: { cartId: string }, context
       email
       type
       checkoutStep
+      metadata
       region {
         id
         name
@@ -156,6 +158,10 @@ async function activeCart(root: unknown, { cartId }: { cartId: string }, context
   });
 
   if (!cart) return null;
+  // Only the chosen pickup time leaves the server; the rest of the cart metadata stays private.
+  const savedPickup = (cart.metadata as any)?.pickupTime;
+  cart.pickupTime = savedPickup && typeof savedPickup === "object" ? (savedPickup.asap ? { asap: true } : readOrderPickupTime(cart.metadata)) : null;
+  delete cart.metadata;
 
   const compliance = await evaluateCartCompliance({ context, cartId, purpose: "cart" });
   if (compliance.regulated) {

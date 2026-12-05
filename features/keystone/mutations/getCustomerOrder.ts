@@ -1,5 +1,6 @@
 import type { KeystoneContext } from "@keystone-6/core/types";
 import { canReadCustomerOrder, hasCustomerOrderCredential } from "../security/customer-order-access";
+import { readOrderPickupTime } from "../../storefront/lib/pickup/store-pickup";
 
 async function getCustomerOrder(root: unknown, { orderId, secretKey }: { orderId: string; secretKey?: string | null }, context: KeystoneContext<any>) {
   if (!hasCustomerOrderCredential(context.session?.itemId, secretKey)) {
@@ -17,6 +18,7 @@ async function getCustomerOrder(root: unknown, { orderId, secretKey }: { orderId
       fulfillmentStatus
       fulfillmentDetails
       paymentDetails
+      metadata
       total
       formattedTotalPaid
       subtotal
@@ -148,7 +150,10 @@ async function getCustomerOrder(root: unknown, { orderId, secretKey }: { orderId
     throw new Error("Order not found");
   }
 
-  return order;
+  // Only the pickup time leaves the server; the rest of the order metadata stays private.
+  const pickupTime = readOrderPickupTime(order.metadata);
+  const { metadata: _metadata, ...visible } = order;
+  return { ...visible, pickupTime };
 }
 
 export default getCustomerOrder;

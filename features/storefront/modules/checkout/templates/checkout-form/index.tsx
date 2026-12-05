@@ -9,6 +9,8 @@ import { getCartShippingOptions } from "@/features/storefront/lib/data/shipping"
 import AgeCheck from "@/features/storefront/modules/checkout/components/age-check";
 import { getCustomerBusinessAccount } from "@/features/storefront/lib/data/business-accounts";
 import { getAgeCheckStatus, getCheckoutCompliance } from "@/features/storefront/lib/data/compliance";
+import { getStore } from "@/features/storefront/lib/data/store";
+import { pickupTimesFor } from "@/features/storefront/lib/pickup/store-pickup";
 
 interface CheckoutFormProps {
   cart: {
@@ -49,6 +51,8 @@ export default async function CheckoutForm({ cart, customer }: CheckoutFormProps
   // "Reserve online, pay in store" can complete, so checkout steers there instead of dead-ending.
   const deliveryCardAvailable = ((await listCartPaymentMethods(cart.region.id)) ?? []).length > 0;
   const pickupOptionId = (availableShippingMethods ?? []).find((option: any) => option?.data?.pickup === true)?.id ?? null;
+  // Store pickup times from the counter hours in Store Settings; null when none are posted.
+  const pickupTimes = pickupOptionId ? pickupTimesFor((await getStore())?.metadata) : null;
 
   // Payment methods can legitimately be empty (no card configured yet, or delivery chosen
   // without a card); the Payment step explains that, and the shopper can still change delivery.
@@ -101,7 +105,7 @@ export default async function CheckoutForm({ cart, customer }: CheckoutFormProps
   return (
     <div className="flex w-full flex-col gap-8">
       <Addresses cart={cart} customer={customer} />
-      <Shipping cart={cart} availableShippingMethods={availableShippingMethods} nextStep={ageCheck.required ? "age" : "payment"} deliveryCardAvailable={deliveryCardAvailable} />
+      <Shipping cart={cart} availableShippingMethods={availableShippingMethods} nextStep={ageCheck.required ? "age" : "payment"} deliveryCardAvailable={deliveryCardAvailable} pickupTimes={pickupTimes} />
       {ageCheck.required && (
         <AgeCheck index={3} done={ageCheck.done && (cart.shippingMethods?.length ?? 0) > 0}
           hasShippingMethod={(cart.shippingMethods?.length ?? 0) > 0} shippingName={shippingName}
