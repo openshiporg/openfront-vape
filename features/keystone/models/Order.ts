@@ -1,5 +1,6 @@
 import { toJsonValue } from "../utils/json-value";
 import type { OrderPricingProjection, ProductEligibilityProjection, DiscountConditionProjection } from './commerce-projections';
+import { loadOrderPart, loadRegulatedOrderTax } from './order-projection';
 import type { KeystoneContext } from '@keystone-6/core/types';
 import type { Lists } from '.keystone/types';
 
@@ -27,16 +28,7 @@ const formatCurrency = (amount: number, currencyCode: string) => {
   }).format(amount);
 };
 
-async function regulatedOrderTax(context: any, orderId: string) {
-  const quotes = await context.sudo().query.RegulatedTaxQuote.findMany({
-    where: { order: { id: { equals: orderId } }, status: { equals: "committed" } },
-    take: 2,
-    query: "salesTaxAmount exciseTaxAmount localFeeAmount",
-  });
-  if (quotes.length > 1) throw new Error("Order has ambiguous regulated tax evidence");
-  const quote = quotes[0];
-  return quote ? quote.salesTaxAmount + quote.exciseTaxAmount + quote.localFeeAmount : 0;
-}
+const regulatedOrderTax = (context: Parameters<typeof loadRegulatedOrderTax>[0], orderId: string) => loadRegulatedOrderTax(context, orderId);
 
 // Tax uses the rate accepted at checkout (Order.taxRate); editing the region later must not rewrite past orders.
 function orderTaxRate(order: { taxRate?: number | null; region?: { taxRate?: number | null } | null }) {
@@ -213,33 +205,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.String,
             async resolve(item: Lists.Order.Item, args, context) {
-              const sudoContext = context.sudo();
-              const order: OrderPricingProjection | null = await sudoContext.query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  lineItems { 
-                    id 
-                    quantity
-                    title
-                    sku
-                    thumbnail
-                    variantTitle
-                    variantData
-                    productData
-                    moneyAmount {
-                      amount
-                      originalAmount
-                    }
-                  } 
-                  region { 
-                    id
-                    currency { 
-                      code 
-                      noDivisionCurrency 
-                    }
-                  }
-                `,
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "pricing");
               if (!order) return null;
 
               if (!order?.lineItems?.length) return "0";
@@ -262,21 +228,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.String,
             async resolve(item: Lists.Order.Item, args, context) {
-              const sudoContext = context.sudo();
-              const order: OrderPricingProjection | null = await sudoContext.query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  shippingMethods {
-                    price
-                  }
-                  region {
-                    currency {
-                      code
-                      noDivisionCurrency
-                    }
-                  }
-                `,
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "pricing");
               if (!order) return null;
 
               if (!order?.shippingMethods?.length) return "0";
@@ -298,42 +250,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.String,
             async resolve(item: Lists.Order.Item, args, context) {
-              const sudoContext = context.sudo();
-              const order: OrderPricingProjection | null = await sudoContext.query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  lineItems {
-                    id
-                    quantity
-                    title
-                    sku
-                    thumbnail
-                    variantTitle
-                    variantData
-                    productData
-                    moneyAmount {
-                      amount
-                      originalAmount
-                    }
-                  }
-                  discounts {
-                    id
-                    discountRule {
-                      type
-                      value
-                    }
-                  }
-                  shippingMethods {
-                    price
-                  }
-                  region {
-                    currency {
-                      code
-                      noDivisionCurrency
-                    }
-                  }
-                `,
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "pricing");
               if (!order) return null;
 
               if (!order?.discounts?.length) return null;
@@ -381,41 +298,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.String,
             async resolve(item: Lists.Order.Item, args, context) {
-              const sudoContext = context.sudo();
-              const order: OrderPricingProjection | null = await sudoContext.query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  lineItems {
-                    id
-                    quantity
-                    title
-                    sku
-                    thumbnail
-                    variantTitle
-                    variantData
-                    productData
-                    moneyAmount {
-                      amount
-                      originalAmount
-                    }
-                  }
-                  discounts {
-                    id
-                    discountRule {
-                      type
-                      value
-                    }
-                  }
-                  taxRate
-                  region {
-                    taxRate
-                    currency {
-                      code
-                      noDivisionCurrency
-                    }
-                  }
-                `,
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "pricing");
               if (!order) return null;
 
               // Calculate subtotal
@@ -457,44 +340,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.String,
             async resolve(item: Lists.Order.Item, args, context) {
-              const sudoContext = context.sudo();
-              const order: OrderPricingProjection | null = await sudoContext.query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  lineItems {
-                    id
-                    quantity
-                    title
-                    sku
-                    thumbnail
-                    variantTitle
-                    variantData
-                    productData
-                    moneyAmount {
-                      amount
-                      originalAmount
-                    }
-                  }
-                  discounts {
-                    id
-                    discountRule {
-                      type
-                      value
-                    }
-                  }
-                  shippingMethods {
-                    price
-                  }
-                  taxRate
-                  region {
-                    taxRate
-                    currency {
-                      code
-                      noDivisionCurrency
-                    }
-                  }
-                `,
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "pricing");
               if (!order) return null;
 
               // Calculate subtotal
@@ -553,44 +399,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.Int,
             async resolve(item: Lists.Order.Item, args, context) {
-              const sudoContext = context.sudo();
-              const order: OrderPricingProjection | null = await sudoContext.query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  lineItems {
-                    id
-                    quantity
-                    title
-                    sku
-                    thumbnail
-                    variantTitle
-                    variantData
-                    productData
-                    moneyAmount {
-                      amount
-                      originalAmount
-                    }
-                  }
-                  discounts {
-                    id
-                    discountRule {
-                      type
-                      value
-                    }
-                  }
-                  shippingMethods {
-                    price
-                  }
-                  taxRate
-                  region {
-                    taxRate
-                    currency {
-                      code
-                      noDivisionCurrency
-                    }
-                  }
-                `,
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "pricing");
               if (!order) return null;
 
               // Calculate subtotal
@@ -787,23 +596,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.JSON,
             async resolve(item: Lists.Order.Item, args, context) {
-              const order: OrderPricingProjection | null = await context.sudo().query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  lineItems {
-                    quantity
-                  }
-                  fulfillments {
-                    canceledAt
-                    shippingLabels {
-                      id
-                    }
-                    fulfillmentItems {
-                      quantity
-                    }
-                  }
-                `,
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "fulfilment");
               if (!order) return null;
 
               const totalQuantity = order.lineItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -838,33 +631,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.JSON,
             async resolve(item: Lists.Order.Item, args, context) {
-              const order: OrderPricingProjection | null = await context.sudo().query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  payments {
-                    id
-                    amount
-                    amountRefunded
-                    status
-                    data
-                    createdAt
-                    paymentCollection {
-                      paymentSessions {
-                        id
-                        amount
-                        isSelected
-                        paymentProvider {
-                          name
-                        }
-                      }
-                    }
-                  }
-                  currency {
-                    code
-                    symbol
-                  }
-                `
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "payments");
               if (!order) return null;
     
               if (!order?.payments?.length) return null;
@@ -890,21 +657,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.Int,
             async resolve(item: Lists.Order.Item, args, context) {
-              const order: OrderPricingProjection | null = await context.sudo().query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  payments {
-                    amount
-                    amountRefunded
-                    status
-                  }
-                  accountLineItems {
-                    id
-                    paymentStatus
-                    amount
-                  }
-                `
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "payments");
               if (!order) return null;
     
               // Check direct order payments first (normal checkout)
@@ -943,25 +696,7 @@ export const Order = list<Lists.Order.TypeInfo>({
           field: graphql.field({
             type: graphql.String,
             async resolve(item: Lists.Order.Item, args, context) {
-              const order: OrderPricingProjection | null = await context.sudo().query.Order.findOne({
-                where: { id: item.id },
-                query: `
-                  payments {
-                    amount
-                    amountRefunded
-                    status
-                  }
-                  accountLineItems {
-                    id
-                    paymentStatus
-                    amount
-                  }
-                  currency {
-                    code
-                    symbol
-                  }
-                `
-              }) as OrderPricingProjection | null;
+              const order: OrderPricingProjection | null = await loadOrderPart(context, item.id, "payments");
               if (!order) return null;
     
               // Check direct order payments first (normal checkout)
