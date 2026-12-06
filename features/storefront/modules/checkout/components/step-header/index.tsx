@@ -22,7 +22,7 @@ export default function StepHeader({
     <div className="flex min-h-11 items-center justify-between gap-4">
       <h2
         className={cn(
-          "flex items-baseline gap-3 text-[26px] sm:text-[30px]",
+          "flex items-baseline gap-3 text-[20px] sm:text-[22px]",
           state === "todo" ? "text-vp-ink-3 select-none" : "text-vp-ink"
         )}
       >

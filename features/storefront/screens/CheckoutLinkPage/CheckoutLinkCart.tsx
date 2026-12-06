@@ -6,7 +6,7 @@ import StatusDot from "@/features/storefront/modules/common/components/vape/stat
 export function CheckoutLinkHeader() {
   return (
     <div className="flex flex-col gap-2">
-      <h1 className="vp-sign text-[40px] text-vp-ink sm:text-[52px]">
+      <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">
         Complete your order
       </h1>
     </div>

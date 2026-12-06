@@ -76,7 +76,7 @@ const InvoiceCard = ({ invoice }: InvoiceCardProps) => {
           <p className="text-[13px] font-medium text-vp-ink-2">
             {orders.length} {orders.length === 1 ? "order" : "orders"}
           </p>
-          <ul className="flex flex-col divide-y divide-vp-line overflow-hidden rounded-[4px] bg-vp-surface">
+          <ul className="flex flex-col divide-y divide-vp-line overflow-hidden rounded-[4px] border border-vp-line bg-vp-surface">
             {orders.map((lineItem: any) => (
               <li key={lineItem.id}>
                 <button

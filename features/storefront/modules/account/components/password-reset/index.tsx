@@ -14,7 +14,7 @@ import {
 
 const initialState: PasswordResetState = { status: "idle", error: null }
 
-const titleClass = "vp-sign text-[40px] text-vp-ink"
+const titleClass = "vp-sign text-[30px] text-vp-ink sm:text-[38px]"
 const bodyClass = "text-[15px] leading-[22px] text-vp-ink-2"
 const linkClass = "font-medium text-vp-ink underline underline-offset-4"
 

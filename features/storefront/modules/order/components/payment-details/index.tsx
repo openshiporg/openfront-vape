@@ -9,7 +9,7 @@ const PaymentDetails = ({ order }: { order: StoreOrder }) => {
 
   return (
     <section className="flex flex-col gap-4 border-t border-vp-line pt-5" aria-label="Payment">
-      <h2 className="vp-sign text-[26px] text-vp-ink">Payment</h2>
+      <h2 className="vp-sign text-[20px] text-vp-ink">Payment</h2>
       {payment?.status === "pending" && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6" data-testid="pay-at-pickup-summary">
           <div className="flex min-w-0 flex-col gap-1">

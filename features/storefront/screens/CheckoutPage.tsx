@@ -32,7 +32,7 @@ export async function CheckoutPage() {
       : [...(bagEmpty ? ["Your bag is empty."] : []), ...complianceReasonLines(blockers)];
     return (
       <main className="mx-auto flex min-h-[50vh] w-full max-w-[1320px] flex-col justify-center gap-5 px-4 py-16 sm:px-6 sm:py-24">
-        <h1 className="vp-sign text-[40px] text-vp-ink sm:text-[52px]">
+        <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">
           <StatusDot tone={blockers.length ? "danger" : "muted"} className="relative -top-[0.13em] mr-3 size-3" />
           {onlyEmpty ? "Your bag is empty." : "Checkout isn\u2019t available right now."}
         </h1>
@@ -57,7 +57,7 @@ export async function CheckoutPage() {
 
   return (
     <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 gap-6 px-4 pt-6 pb-16 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-x-12 lg:gap-y-8 xl:gap-x-16">
-      <h1 className="vp-sign text-[40px] text-vp-ink sm:text-[52px] lg:col-span-2">
+      <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px] lg:col-span-2">
         Checkout
       </h1>
       <CheckoutSummary cart={cart} />
@@ -114,7 +114,7 @@ export function CheckoutNotFound() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-[1320px] flex-col justify-center gap-4 px-4 py-24 sm:px-6">
       <span className="font-vp-mono text-[13px] text-vp-ink-3">404</span>
-      <h1 className="vp-sign text-[44px] text-vp-ink sm:text-[56px]">Page not found</h1>
+      <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">Page not found</h1>
       <div className="mt-4">
         <InteractiveLink href="/cart">Back to bag</InteractiveLink>
       </div>

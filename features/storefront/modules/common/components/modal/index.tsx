@@ -75,7 +75,7 @@ const Title: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   return (
     <DialogHeader className="flex flex-row items-center justify-between gap-4 pb-4 text-left">
-      <DialogTitle className="vp-sign text-[26px] text-vp-ink">{children}</DialogTitle>
+      <DialogTitle className="vp-sign text-[20px] text-vp-ink">{children}</DialogTitle>
       <button
         type="button"
         onClick={close}

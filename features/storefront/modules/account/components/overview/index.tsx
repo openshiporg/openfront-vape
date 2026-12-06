@@ -99,7 +99,7 @@ const Overview = ({ user, orders }: OverviewProps) => {
       </section>
 
       <section aria-labelledby="account-details-title">
-        <h2 id="account-details-title" className="mb-5 vp-sign text-[30px] text-vp-ink">
+        <h2 id="account-details-title" className="mb-5 vp-sign text-[22px] text-vp-ink">
           Details
         </h2>
         <dl className="vp-band divide-y divide-vp-line">

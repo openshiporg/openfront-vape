@@ -13,7 +13,7 @@ export default async function SearchTemplate({ query, countryCode }: { query: st
 
   return (
     <div className="mx-auto w-full max-w-[1320px] px-4 pt-8 pb-16 sm:px-6 sm:pt-12" data-testid="search-container">
-      <h1 className="vp-sign text-[44px] text-vp-ink sm:text-[64px]">Search</h1>
+      <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">Search</h1>
 
       <form role="search" action={`/${countryCode}/search`} method="get" className="mt-5 border-b border-vp-line pb-5">
         <label className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -47,7 +47,7 @@ export default async function SearchTemplate({ query, countryCode }: { query: st
         ) : products.length === 0 ? (
           <div className="grid gap-6 border-y-2 border-vp-ink py-10 lg:grid-cols-12" role="status" data-testid="search-empty">
             <div className="flex min-w-0 flex-col gap-2 lg:col-span-7">
-              <h2 className="vp-sign break-words text-[32px] text-vp-ink sm:text-[40px]">
+              <h2 className="vp-sign break-words text-[24px] text-vp-ink sm:text-[28px]">
                 Nothing found for &ldquo;{query}&rdquo;
               </h2>
               <p className="max-w-[48ch] text-[14px] leading-[22px] text-vp-ink-2">

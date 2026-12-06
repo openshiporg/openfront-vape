@@ -26,7 +26,7 @@ export default function TransferRequestForm() {
 
   return (
     <section className="flex w-full flex-col gap-4">
-      <h3 className="vp-sign text-[26px] text-vp-ink">Order transfer</h3>
+      <h3 className="vp-sign text-[20px] text-vp-ink">Order transfer</h3>
       <form action={formAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="min-w-0 flex-1">
           <Field label="Order ID" id="transfer-order-id" name="order_id" required={false} />

@@ -47,7 +47,7 @@ export async function PolicyPage(props: Props) {
       <header className="flex flex-col gap-2">
         <div className="flex items-baseline gap-3">
           {!published && <StatusDot tone="muted" />}
-          <h1 className="break-words vp-sign text-[44px] text-vp-ink sm:text-[64px]">
+          <h1 className="break-words vp-sign text-[30px] text-vp-ink sm:text-[38px]">
             {page.title}
           </h1>
         </div>

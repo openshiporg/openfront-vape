@@ -30,7 +30,7 @@ const Login = ({ setCurrentView }: Props) => {
         setCurrentView={setCurrentView}
         testIds={{ [LOGIN_VIEW.REGISTER]: "register-button" }}
       />
-      <h1 className="vp-sign text-[40px] text-vp-ink">Sign in</h1>
+      <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">Sign in</h1>
       <form className="flex w-full flex-col gap-4" action={formAction}>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="email" className={labelClass}>Email</label>

@@ -38,7 +38,7 @@ type SummaryProps = {
 const Summary = ({ cart }: SummaryProps) => {
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="vp-sign text-[26px] text-vp-ink">Summary</h2>
+      <h2 className="vp-sign text-[20px] text-vp-ink">Summary</h2>
       <CartTotals data={cart} />
       {cart && (
         <div className="border-t border-vp-line pt-2">

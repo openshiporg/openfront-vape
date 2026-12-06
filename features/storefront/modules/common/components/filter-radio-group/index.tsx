@@ -17,7 +17,7 @@ export default function FilterRadioGroup<T extends string>({ title, items, value
     <p className="text-[13px] leading-[18px] font-medium text-vp-ink-2">{title}</p>
     <RadioGroup aria-label={title} data-testid={dataTestId} onValueChange={next => { const item = items.find(item => item.value === next); if (item) handleChange(item.value) }} value={value} className="vp-track no-scrollbar flex max-w-full gap-0.5 overflow-x-auto">
       {items.map(item => <RadioItem key={item.value} value={item.value} aria-label={item.label}
-        className="vp-pill min-h-11 data-[state=checked]:bg-vp-surface data-[state=checked]:text-vp-ink data-[state=checked]:shadow-[0_1px_2px_rgb(20_24_22/0.12),0_0_0_0.5px_rgb(20_24_22/0.06)]">
+        className="vp-pill min-h-11 data-[state=checked]:bg-vp-ink data-[state=checked]:text-vp-on-ink data-[state=checked]:shadow-none">
         {item.label}
       </RadioItem>)}
     </RadioGroup>

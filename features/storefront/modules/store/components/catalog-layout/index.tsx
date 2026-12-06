@@ -27,7 +27,7 @@ export default async function CatalogLayout({
       <header className="flex flex-col gap-2">
         {trail}
         <h1
-          className="vp-sign text-[44px] text-vp-ink sm:text-[64px]"
+          className="vp-sign text-[30px] text-vp-ink sm:text-[38px]"
           data-testid="store-page-title"
         >
           {title}

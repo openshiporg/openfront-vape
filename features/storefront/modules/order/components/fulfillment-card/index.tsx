@@ -8,7 +8,7 @@ import StatusDot from "@/features/storefront/modules/common/components/vape/stat
 import Thumbnail from "@/features/storefront/modules/products/components/thumbnail";
 
 const Title = () => (
-  <h2 className="vp-sign text-[26px] text-vp-ink">Fulfillment</h2>
+  <h2 className="vp-sign text-[20px] text-vp-ink">Fulfillment</h2>
 );
 
 type FulfillmentCardProps = {
@@ -199,7 +199,7 @@ const FulfillmentCard: React.FC<FulfillmentCardProps> = ({ order }) => {
               {expanded && fulfillment.fulfillmentItems && (
                 <div className="flex flex-col gap-3 px-4 pb-4">
                   {fulfillment.shippingLabels?.[0] && (
-                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-[4px] bg-vp-surface px-4 py-3 text-[13px] leading-[18px]">
+                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 rounded-[4px] border border-vp-line bg-vp-surface px-4 py-3 text-[13px] leading-[18px]">
                       {fulfillment.shippingLabels[0].carrier && (
                         <span className="text-vp-ink-2">
                           Carrier{" "}

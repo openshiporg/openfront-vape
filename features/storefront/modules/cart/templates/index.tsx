@@ -20,7 +20,7 @@ const CartTemplate = ({ cart, user }: CartTemplateProps) => {
       {cart?.lineItems?.length ? (
         <>
           <header className="flex items-baseline gap-3">
-            <h1 className="vp-sign text-[44px] text-vp-ink sm:text-[64px]">
+            <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">
               Bag
             </h1>
             <span className="font-vp-mono text-[14px] text-vp-ink-3">

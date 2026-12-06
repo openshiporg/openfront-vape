@@ -43,7 +43,7 @@ export default function SpecTile({
         <p
           className={cn(
             "vp-sign text-vp-ink",
-            size === "lg" ? "text-[40px] sm:text-[56px] max-w-[14ch]" : "text-[20px] sm:text-[24px] max-w-[16ch]"
+            size === "lg" ? "text-[28px] sm:text-[36px] max-w-[14ch]" : "text-[16px] sm:text-[18px] max-w-[16ch]"
           )}
         >
           {title}

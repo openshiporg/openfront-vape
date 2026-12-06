@@ -35,7 +35,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
       >
         <OrderDetails order={order} showStatus />
         <section className="flex flex-col gap-4" aria-label="Items">
-          <h2 className="vp-sign text-[26px] text-vp-ink">Items</h2>
+          <h2 className="vp-sign text-[20px] text-vp-ink">Items</h2>
           <Items items={order.lineItems} region={order.region} />
         </section>
         <div className="rounded-[4px] border border-vp-line bg-vp-surface p-5 sm:p-6">

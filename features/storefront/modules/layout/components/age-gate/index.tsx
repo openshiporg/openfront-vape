@@ -36,7 +36,7 @@ export default function AgeGate({ storeName, confirmed }: { storeName: string; c
       className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-vp-glass/70 p-3 sm:p-6"
     >
       <div className="vp-window w-full max-w-[440px] rounded-[4px] border border-vp-glass-line p-6 shadow-[0_24px_60px_rgb(13_21_19/0.45)] sm:p-8">
-        <p className="vp-sign vp-gold text-[40px] sm:text-[48px] break-words">{storeName}</p>
+        <p className="vp-sign vp-gold text-[30px] sm:text-[38px] break-words">{storeName}</p>
         <div className="mt-6 flex items-baseline gap-3 border-t border-vp-glass-line pt-5">
           <span className="font-vp-mono text-[44px] leading-none font-medium text-white">21+</span>
           <span className="text-[13px] font-medium text-white/75">Age required</span>

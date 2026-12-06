@@ -22,14 +22,14 @@ export default async function Logo({ size = 'md', tone = 'ink' }: { size?: 'md' 
   return (
     <LocalizedClientLink
       href="/"
-      className={cn('group inline-flex min-h-11 items-center gap-2.5', tone === 'glass' ? 'text-vp-gold' : 'text-vp-ink')}
+      className={cn('group inline-flex min-h-11 items-center gap-2', tone === 'glass' ? 'text-vp-gold' : 'text-[#16181b]')}
       data-testid="nav-store-link"
     >
-      {logoSvg ? <LogoMark svg={logoSvg} color={logoColor} className={size === 'lg' ? 'size-8' : 'size-6'} /> : null}
+      {logoSvg ? <LogoMark svg={logoSvg} color={logoColor} className={size === 'lg' ? 'size-6' : 'size-[19px]'} /> : null}
       <span
         className={cn(
-          'vp-sign leading-none',
-          size === 'lg' ? 'text-[30px]' : 'text-[24px]'
+          'font-semibold leading-none tracking-[-0.035em]',
+          size === 'lg' ? 'text-[26px]' : 'text-[21px]'
         )}
       >
         {storeName}

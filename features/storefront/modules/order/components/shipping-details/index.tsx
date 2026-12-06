@@ -54,7 +54,7 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
   const pickup = option?.data?.pickup === true;
   return (
     <section className="flex flex-col gap-4 border-t border-vp-line pt-5" aria-label={pickup ? "Pickup" : "Delivery"}>
-      <h2 className="vp-sign text-[26px] text-vp-ink">{pickup ? "Pickup" : "Delivery"}</h2>
+      <h2 className="vp-sign text-[20px] text-vp-ink">{pickup ? "Pickup" : "Delivery"}</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
         <div className="flex min-w-0 flex-col gap-1" data-testid="shipping-address-summary">
           <p className="text-[13px] leading-[18px] font-medium text-vp-ink-3">{pickup ? "Reserved for" : "Ship to"}</p>

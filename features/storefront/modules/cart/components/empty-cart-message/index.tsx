@@ -4,7 +4,7 @@ const EmptyCartMessage = () => {
   return (
     <div className="flex flex-col items-start gap-4 py-16 sm:py-24" data-testid="empty-cart-message">
       <span className="font-vp-mono text-[13px] text-vp-ink-3">0 items</span>
-      <h1 className="vp-sign text-[44px] text-vp-ink sm:text-[64px]">
+      <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">
         Your bag is empty
       </h1>
       <LocalizedClientLink

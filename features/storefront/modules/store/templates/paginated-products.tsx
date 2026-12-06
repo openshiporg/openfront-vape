@@ -90,7 +90,7 @@ export default async function PaginatedProducts({
       {products.length === 0 ? (
         <div className="grid gap-6 border-y-2 border-vp-ink py-10 lg:grid-cols-12" role="status" data-testid="products-empty">
           <div className="flex flex-col gap-2 lg:col-span-7">
-            <h2 className="vp-sign text-[32px] text-vp-ink sm:text-[40px]">No products here yet</h2>
+            <h2 className="vp-sign text-[24px] text-vp-ink sm:text-[28px]">No products here yet</h2>
             <p className="max-w-[48ch] text-[14px] leading-[22px] text-vp-ink-2">Published products show up on this shelf.</p>
           </div>
           <div className="flex flex-col items-start gap-5 lg:col-span-5 lg:self-end">

@@ -45,13 +45,13 @@
    gold-leaf lettering and one neon line in the saved logo colour (--vp-h, set on .vape-sf).
    vp-on-ink is the text on an ink fill. */
 @theme inline {
-  --color-vp-bg: #f2f4f3;
+  --color-vp-bg: #ffffff;
   --color-vp-surface: #ffffff;
-  --color-vp-well: #e8ecea;
-  --color-vp-ink: #121816;
-  --color-vp-ink-2: #3c4743;
-  --color-vp-ink-3: #5b6763;
-  --color-vp-line: #d3d9d6;
+  --color-vp-well: #f1f3f5;
+  --color-vp-ink: #111214;
+  --color-vp-ink-2: #3a3d42;
+  --color-vp-ink-3: #5c6066;
+  --color-vp-line: #e3e5e8;
   --color-vp-on-ink: #ffffff;
   --color-vp-accent: hsl(var(--vp-h, 178) 62% 30%);
   --color-vp-tint: hsl(var(--vp-h, 178) 38% 92%);
@@ -64,57 +64,57 @@
   --color-vp-gold: #d8b35e;
   --color-vp-gold-2: #a9853a;
   --color-vp-neon: hsl(var(--vp-h, 178) 95% 64%);
-  --font-vp: var(--vp-font-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-vp-mono: var(--vp-font-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-vp-sign: var(--vp-font-sign), "Arial Narrow", sans-serif;
+  --font-vp: var(--deneb-font), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-vp-mono: var(--deneb-font), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-vp-sign: var(--deneb-font), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   .vape-sf {
-    --sf-background: #f2f4f3;
-    --sf-foreground: #121816;
+    --sf-background: #ffffff;
+    --sf-foreground: #111214;
     --sf-card: #ffffff;
-    --sf-card-foreground: #121816;
+    --sf-card-foreground: #111214;
     --sf-popover: #ffffff;
-    --sf-popover-foreground: #121816;
-    --sf-primary: #121816;
+    --sf-popover-foreground: #111214;
+    --sf-primary: #111214;
     --sf-primary-foreground: #ffffff;
-    --sf-secondary: #e8ecea;
-    --sf-secondary-foreground: #121816;
-    --sf-muted: #e8ecea;
+    --sf-secondary: #f1f3f5;
+    --sf-secondary-foreground: #111214;
+    --sf-muted: #f1f3f5;
     --sf-muted-foreground: #3c4743;
-    --sf-accent: #e8ecea;
-    --sf-accent-foreground: #121816;
-    --sf-border: #d3d9d6;
+    --sf-accent: #f1f3f5;
+    --sf-accent-foreground: #111214;
+    --sf-border: #e3e5e8;
     --sf-input: #b9c2be;
     --sf-ring: hsl(var(--vp-h, 178) 62% 36%);
-    background-color: #f2f4f3;
-    color: #121816;
+    background-color: #ffffff;
+    color: #111214;
     color-scheme: light;
-    font-family: var(--vp-font-sans), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--deneb-font), ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv11", "ss01";
   }
 
   .vape-sf ::selection {
     background: #d8b35e;
-    color: #121816;
+    color: #111214;
   }
 
   .vape-sf .vp-num,
   .vape-sf .font-vp-mono {
-    font-family: var(--vp-font-mono), ui-monospace, SFMono-Regular, monospace;
+    font-family: inherit;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
   }
 }
 
 @layer components {
-  /* Sign-painter display face: headings inside, gold leaf on glass. */
+  /* Headings: the same grotesque as the rest of the shop, set bold and tight. */
   .vp-sign {
-    font-family: var(--vp-font-sign), "Arial Narrow", sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.005em;
-    line-height: 0.92;
-    text-transform: uppercase;
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
     text-wrap: balance;
   }
 
@@ -137,53 +137,52 @@
     .vp-neon { text-shadow: none; color: hsl(var(--vp-h, 178) 95% 64%); }
   }
 
-  /* Joined square segmented plates: the current choice is inked. */
+  /* In-page switch: a row of separate plates, shaped like the option buttons on a product page; the current choice is inked. */
   .vp-track {
     display: inline-flex;
     max-width: 100%;
-    gap: 0;
+    gap: 8px;
     padding: 0;
-    border: 1px solid #121816;
-    border-radius: 4px;
-    background: #ffffff;
     overflow-x: auto;
   }
   .vp-pill {
     display: inline-flex;
     min-height: 36px;
+    flex: none;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 0 14px;
-    border-radius: 0;
-    font-size: 13px;
-    font-weight: 600;
-    color: #121816;
+    padding: 0 16px;
+    border-radius: 5px;
+    box-shadow: inset 0 0 0 1px #d6d9dd;
+    background: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: #111214;
     white-space: nowrap;
     transition: background-color 150ms ease, color 150ms ease;
   }
-  .vp-pill + .vp-pill { border-left: 1px solid #121816; }
-  .vp-pill:hover { background: #e8ecea; }
+  .vp-pill:hover { background: #f1f3f5; }
   .vp-pill[data-active="true"] {
-    background: #121816;
+    box-shadow: none;
+    background: #111214;
     color: #ffffff;
   }
   .vp-pill:disabled,
   .vp-pill[aria-disabled="true"] { color: #8b9692; text-decoration: line-through; cursor: not-allowed; }
-  .vp-pill:focus-visible { outline: 2px solid hsl(var(--vp-h, 178) 62% 36%); outline-offset: 1px; }
+  .vp-pill:focus-visible { outline: 2px solid hsl(var(--vp-h, 178) 62% 36%); outline-offset: 2px; }
   @media (max-width: 639px) {
     .vp-pill { min-height: 44px; min-width: 44px; }
   }
-  .vp-window .vp-track { border-color: #2a3631; background: transparent; }
-  .vp-window .vp-pill { color: #eef1ef; }
-  .vp-window .vp-pill + .vp-pill { border-left-color: #2a3631; }
-  .vp-window .vp-pill:hover { background: #16201d; }
-  .vp-window .vp-pill[data-active="true"] { background: #d8b35e; color: #121816; }
+  .vp-window .vp-pill { background: #16201d; box-shadow: none; color: #eef1ef; }
+  .vp-window .vp-pill:hover { background: #2a3631; }
+  .vp-window .vp-pill[data-active="true"] { background: #d8b35e; color: #111214; }
 
   .vp-band {
     border-radius: 4px;
     background: #ffffff;
-    box-shadow: inset 0 0 0 1px #d3d9d6;
+    box-shadow: inset 0 0 0 1px #e3e5e8;
   }
 
   .vp-dot {

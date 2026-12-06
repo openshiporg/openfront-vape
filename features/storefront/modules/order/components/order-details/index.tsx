@@ -58,7 +58,7 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <h1 className="flex flex-wrap items-baseline gap-x-3 text-vp-ink">
-          <span className="vp-sign text-[44px] sm:text-[60px]">Order</span>
+          <span className="vp-sign text-[30px] sm:text-[38px]">Order</span>
           <span className="font-vp-mono text-[36px] leading-[40px] font-medium sm:text-[48px] sm:leading-[52px]">#<span data-testid="order-id">{order.displayId}</span></span>
         </h1>
         {showStatus ? (

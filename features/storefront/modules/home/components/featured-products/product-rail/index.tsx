@@ -24,7 +24,7 @@ export default function ProductRail({
   return (
     <section className="mx-auto max-w-[1320px] px-4 pt-10 pb-6 sm:px-6 sm:pt-14">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b-2 border-vp-ink pb-2">
-        <h2 className="vp-sign text-[32px] text-vp-ink sm:text-[40px]">
+        <h2 className="vp-sign text-[24px] text-vp-ink sm:text-[28px]">
           {title}
           {typeof count === "number" && (
             <span className="ml-3 align-middle font-vp-mono text-[13px] font-normal normal-case text-vp-ink-2">

@@ -100,7 +100,7 @@ export function AccountPageHeader({
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div className="flex items-baseline gap-3">
-        <h2 id={id} className="vp-sign text-[30px] text-vp-ink">{title}</h2>
+        <h2 id={id} className="vp-sign text-[22px] text-vp-ink">{title}</h2>
         {typeof count === "number" && <span className="font-vp-mono text-[13px] text-vp-ink-3">{count}</span>}
       </div>
       {action}

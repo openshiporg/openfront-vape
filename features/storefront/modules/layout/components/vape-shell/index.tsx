@@ -7,13 +7,13 @@ import AgeGate from "../age-gate"
 import NicotineWarning from "../nicotine-warning"
 import { AGE_COOKIE } from "../age-gate/constants"
 import { BodyTheme } from "./body-theme"
-import { vpMono, vpSans, vpSign } from "./fonts"
+import { denebSans } from "@/features/storefront/modules/common/components/deneb/fonts"
 
 export default async function VapeShell({ children }: { children: ReactNode }) {
   const [store, cookieStore] = await Promise.all([getStore(), cookies()])
   const ageConfirmed = cookieStore.get(AGE_COOKIE)?.value === "1"
   const { hue } = storeBrand(store)
-  const themeClass = `vape-sf ${vpSans.variable} ${vpMono.variable} ${vpSign.variable}`
+  const themeClass = `vape-sf ${denebSans.variable}`
 
   return (
     <div

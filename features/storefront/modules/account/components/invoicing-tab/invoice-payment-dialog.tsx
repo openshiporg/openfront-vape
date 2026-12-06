@@ -252,7 +252,7 @@ export default function InvoicePaymentDialog({
                 </div>
                 
                 {/* Orders list */}
-                <div className="flex flex-col divide-y divide-vp-line overflow-hidden rounded-[4px] bg-vp-surface">
+                <div className="flex flex-col divide-y divide-vp-line overflow-hidden rounded-[4px] border border-vp-line bg-vp-surface">
                   {invoice.lineItems?.map((lineItem: any) => (
                     <button
                       type="button"

@@ -50,7 +50,7 @@ export function UnmatchedPage(): never {
 export function MainNotFound() {
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-[1320px] flex-col justify-center gap-4 px-4 py-24 sm:px-6">
-      <h1 className="vp-sign text-[48px] text-vp-ink sm:text-[64px]">Page not found</h1>
+      <h1 className="vp-sign text-[30px] text-vp-ink sm:text-[38px]">Page not found</h1>
       <p className="font-vp-mono text-[13px] text-vp-ink-2">Error 404</p>
       <div className="mt-4">
         <InteractiveLink href="/store">Shop all</InteractiveLink>
