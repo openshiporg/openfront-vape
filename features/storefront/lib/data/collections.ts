@@ -17,6 +17,23 @@ export const retrieveCollection = cache(async function (id: string) {
   return openfrontClient.request(RETRIEVE_COLLECTION_QUERY, { id });
 });
 
+// Collection names for menus, without their products.
+export const listCollectionLinks = cache(async function (limit = 6): Promise<{ id: string; title: string; handle: string }[]> {
+  const data = await openfrontClient.request(
+    gql`
+      query ListCollectionLinks($limit: Int!) {
+        productCollections(take: $limit) {
+          id
+          title
+          handle
+        }
+      }
+    `,
+    { limit }
+  );
+  return data.productCollections || [];
+});
+
 export const getCollectionsList = cache(async function (offset = 0, limit = 3) {
   const GET_COLLECTIONS_LIST_QUERY = gql`
     query GetCollectionsList($offset: Int!, $limit: Int!) {

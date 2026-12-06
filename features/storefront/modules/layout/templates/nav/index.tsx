@@ -3,7 +3,7 @@ import { Search, ShoppingBag, UserRound } from 'lucide-react';
 
 import { listRegions } from '@/features/storefront/lib/data/regions';
 import { getCategoriesList } from '@/features/storefront/lib/data/categories';
-import { getCollectionsList } from '@/features/storefront/lib/data/collections';
+import { listCollectionLinks } from '@/features/storefront/lib/data/collections';
 import { getStore } from '@/features/storefront/lib/data/store';
 import { hasBusinessDetails, readStoreBusiness } from '@/features/platform/store-settings/lib/store-info';
 
@@ -17,10 +17,10 @@ import HeaderFrame, { HomeOnly } from './header-frame';
 const icon = 'inline-flex size-11 items-center justify-center rounded-full text-[#16181b] transition-colors hover:bg-black/5';
 
 export default async function Nav() {
-  const [{ regions }, { productCategories }, { collections }, store] = await Promise.all([
+  const [{ regions }, { productCategories }, collections, store] = await Promise.all([
     listRegions(),
     getCategoriesList(0, 8),
-    getCollectionsList(0, 6),
+    listCollectionLinks(6),
     getStore(),
   ]);
 

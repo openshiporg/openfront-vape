@@ -5,7 +5,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getStore } from "@/features/storefront/lib/data/store"
 import InteractiveLink from "@/features/storefront/modules/common/components/interactive-link"
-import StorefrontServer from "./StorefrontServer"
+import QueryProvider from "@/features/storefront/lib/providers/query-client-provider"
 import VapeShell from "@/features/storefront/modules/layout/components/vape-shell"
 import { denebSans } from "@/features/storefront/modules/common/components/deneb/fonts"
 import { DenebBodyClass } from "@/features/storefront/modules/common/components/deneb/body-class"
@@ -24,12 +24,7 @@ export async function MainLayout({ children }: { children: React.ReactNode }) {
   const hideBranding = process.env.HIDE_OPENFRONT_BRANDING === 'true'
 
   return (
-    <StorefrontServer
-      prefetchUser={true}
-      prefetchCart={true}
-      prefetchCollections={true}
-      prefetchCategories={true}
-    >
+    <QueryProvider>
       <VapeShell>
         {/* Deneb: the owner's chosen storefront theme (state/storefront-themes/vape/deneb). */}
         <div className={`deneb ${denebSans.variable}`}>
@@ -39,7 +34,7 @@ export async function MainLayout({ children }: { children: React.ReactNode }) {
           <Footer branding={hideBranding ? null : <OpenfrontCTA />} />
         </div>
       </VapeShell>
-    </StorefrontServer>
+    </QueryProvider>
   )
 }
 
