@@ -1,6 +1,6 @@
 import Image from "next/image"
 import type { CSSProperties } from "react"
-import { getProductByHandle, getProductsList } from "../../../../lib/data/products"
+import { getCatalog, getProductsList } from "../../../../lib/data/products"
 import { getProductPrice } from "@/features/storefront/lib/util/get-product-price"
 import LocalizedClientLink from "@/features/storefront/modules/common/components/localized-client-link"
 import { formatMoney, mentions } from "@/features/storefront/modules/common/components/deneb/facts"
@@ -116,17 +116,8 @@ async function WorksWith({
   region: StoreRegion
   countryCode: string
 }) {
-  const {
-    response: { products },
-  } = await getProductsList({ queryParams: { limit: 60 }, countryCode })
-  const candidates = (products || []).filter((p: any) => p.id !== product.id)
-  const full = await Promise.all(
-    candidates.map((p: any) =>
-      getProductByHandle({ handle: p.handle, regionId: region.id })
-        .then((r: any) => r.product)
-        .catch(() => null)
-    )
-  )
+  const catalog = await getCatalog({ countryCode, regionId: region.id })
+  const full = (catalog || []).filter((p: any) => p.id !== product.id)
   const parts = full.filter((p: any) => p && product.title && mentions(p, { title: product.title })).slice(0, 2)
   if (!parts.length) return null
 

@@ -5,6 +5,45 @@ import { cache } from "react"
 import { ProductWhereClause } from "../../types/storefront"
 import { searchWhere } from "../search-query"
 
+// What a product card shows (name, photo, category, option facts, price). Every list query returns
+// these, so a shelf of cards is one request instead of one per card.
+const CARD_FIELDS = `
+  id
+  title
+  handle
+  thumbnail
+  productCategories {
+    id
+    title
+    handle
+  }
+  productOptions {
+    id
+    title
+    productOptionValues {
+      id
+      value
+    }
+  }
+  productVariants {
+    id
+    title
+    allowBackorder
+    prices(where: { region: { countries: { some: { iso2: { equals: $countryCode } } } } }) {
+      id
+      amount
+      currency {
+        code
+      }
+      calculatedPrice {
+        calculatedAmount
+        originalAmount
+        currencyCode
+      }
+    }
+  }
+`
+
 interface GetProductsListParams {
   pageParam?: number;
   queryParams: Record<string, any>;
@@ -60,32 +99,7 @@ export const getProductsList = cache(async function ({
         skip: $offset
         orderBy: $orderBy
       ) {
-        id
-        title
-        handle
-        thumbnail
-        productVariants {
-          id
-          title
-          prices(
-            where: {
-              region: {
-                countries: { some: { iso2: { equals: $countryCode } } }
-              }
-            }
-          ) {
-            id
-            amount
-            currency {
-              code
-            }
-            calculatedPrice {
-              calculatedAmount
-              originalAmount
-              currencyCode
-            }
-          }
-        }
+        ${CARD_FIELDS}
       }
       productsCount(where: $where)
     }
@@ -169,18 +183,8 @@ export const retrievePricedProductById = cache(async function ({
   });
 });
 
-interface GetProductByHandleParams {
-  handle: string;
-  regionId: string;
-}
-
-export const getProductByHandle = cache(async function ({
-  handle,
-  regionId
-}: GetProductByHandleParams): Promise<any> {
-  const GET_PRODUCT_BY_HANDLE_QUERY = gql`
-    query GetProductByHandle($handle: String!, $regionId: ID!) {
-      product(where: { handle: $handle }) {
+// The full product record the product page reads: words, photos, options, variants and prices.
+const PRODUCT_FIELDS = `
         id
         title
         handle
@@ -243,6 +247,24 @@ export const getProductByHandle = cache(async function ({
         }
         status
         metadata
+`
+
+interface GetProductByHandleParams {
+  handle: string;
+  regionId: string;
+}
+
+// React's cache() matches arguments by identity, so the shared read is keyed on the two plain
+// values; the page title, the page and the buy box then share one request.
+export async function getProductByHandle({ handle, regionId }: GetProductByHandleParams): Promise<any> {
+  return productByHandle(handle, regionId)
+}
+
+const productByHandle = cache(async function (handle: string, regionId: string): Promise<any> {
+  const GET_PRODUCT_BY_HANDLE_QUERY = gql`
+    query GetProductByHandle($handle: String!, $regionId: ID!) {
+      product(where: { handle: $handle }) {
+        ${PRODUCT_FIELDS}
       }
     }
   `;
@@ -251,6 +273,31 @@ export const getProductByHandle = cache(async function ({
     handle,
     regionId,
   });
+});
+
+// Every published product priced in this region, as full records, in one request. The home page
+// lays itself out from this, and a product page finds its matching parts in it.
+export async function getCatalog({ countryCode, regionId }: { countryCode: string; regionId: string }): Promise<any[]> {
+  return catalog(countryCode, regionId)
+}
+
+const catalog = cache(async function (countryCode: string, regionId: string): Promise<any[]> {
+  const GET_CATALOG_QUERY = gql`
+    query GetCatalog($regionId: ID!, $where: ProductWhereInput!) {
+      products(where: $where, take: 60, orderBy: [{ createdAt: asc }]) {
+        ${PRODUCT_FIELDS}
+      }
+    }
+  `;
+  const data = await openfrontClient.request(GET_CATALOG_QUERY, {
+    regionId,
+    where: {
+      productVariants: {
+        some: { prices: { some: { region: { countries: { some: { iso2: { equals: countryCode } } } } } } },
+      },
+    },
+  });
+  return data.products || [];
 });
 
 export const retrievePricedProductByHandle = cache(async function ({
@@ -335,21 +382,7 @@ export const getProductsListByPrice = cache(async function ({
         categoryId: $categoryId
       ) {
         products {
-          id
-          title
-          handle
-          thumbnail
-          productVariants {
-            id
-            title
-            prices {
-              id
-              amount
-              currency {
-                code
-              }
-            }
-          }
+          ${CARD_FIELDS}
         }
         count
       }
@@ -388,12 +421,9 @@ export const searchProducts = cache(async function ({
   limit?: number;
 }): Promise<{ products: any[]; count: number }> {
   const SEARCH_PRODUCTS_QUERY = gql`
-    query SearchProducts($where: ProductWhereInput!, $limit: Int!) {
+    query SearchProducts($where: ProductWhereInput!, $limit: Int!, $countryCode: String!) {
       products(where: $where, take: $limit, orderBy: [{ title: asc }]) {
-        id
-        title
-        handle
-        thumbnail
+        ${CARD_FIELDS}
       }
       productsCount(where: $where)
     }
@@ -401,6 +431,7 @@ export const searchProducts = cache(async function ({
   const data = await openfrontClient.request(SEARCH_PRODUCTS_QUERY, {
     where: searchWhere(query, countryCode),
     limit,
+    countryCode,
   });
   return { products: data.products || [], count: data.productsCount || 0 };
 });

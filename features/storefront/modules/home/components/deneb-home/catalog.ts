@@ -1,4 +1,4 @@
-import { getProductByHandle, getProductsList } from "@/features/storefront/lib/data/products"
+import { getCatalog } from "@/features/storefront/lib/data/products"
 import { getProductPrice } from "@/features/storefront/lib/util/get-product-price"
 import type { StoreRegion } from "@/features/storefront/types/storefront"
 import { mentions } from "@/features/storefront/modules/common/components/deneb/facts"
@@ -24,16 +24,13 @@ const isDeviceCategory = (title?: string | null) => /^devices?$|\bdevice|hardwar
 // Every published product priced in this region, with the full record (description, options,
 // variants, categories) the Deneb layout reads its words and specs from.
 export async function denebCatalog(region: StoreRegion, countryCode: string): Promise<DenebProduct[]> {
-  const {
-    response: { products },
-  } = await getProductsList({ countryCode, queryParams: { limit: 60 }, sortBy: { createdAt: "asc" } })
+  const products = await getCatalog({ countryCode, regionId: region.id })
 
   const full = await Promise.all(
-    (products || []).map(async (p: any) => {
-      const { product } = await getProductByHandle({ handle: p.handle, regionId: region.id }).catch(() => ({ product: null }))
+    (products || []).map(async (product: any) => {
       if (!product) return null
       const { cheapestPrice } = getProductPrice({ product, region })
-      const thumbnail = product.thumbnail || p.thumbnail || null
+      const thumbnail = product.thumbnail || null
       const item: DenebProduct = {
         id: product.id,
         title: product.title,

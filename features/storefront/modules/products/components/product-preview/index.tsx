@@ -23,10 +23,14 @@ export default async function ProductPreview({
   isFeatured,
   region
 }: ProductPreviewProps) {
-  const product = await retrievePricedProductById({
-    id: productPreview.id,
-    regionId: region.id,
-  }).then((response) => response.product)
+  // Lists already carry what a card shows; only a bare record (id, title, photo) is looked up.
+  const listed = productPreview as any
+  const product = listed.productVariants && listed.productOptions
+    ? listed
+    : await retrievePricedProductById({
+        id: productPreview.id,
+        regionId: region.id,
+      }).then((response) => response.product)
 
   if (!product) {
     return null
