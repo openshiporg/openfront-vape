@@ -14,6 +14,8 @@ Openfront Vape is a self-hostable commerce application with catalog, inventory, 
 |---|---|
 | **Storefront** | [vape.openship.org](https://vape.openship.org) |
 | **Dashboard** | [vape.openship.org/dashboard](https://vape.openship.org/dashboard) |
+| **User** | `vape@openship.org` |
+| **Password** | `uI2WhICoEBNneMu-4CS09QIu` |
 
 [Learn more →](https://github.com/openshiporg/openfront-vape)
 
