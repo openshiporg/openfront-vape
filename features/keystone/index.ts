@@ -13,6 +13,7 @@ import bcryptjs from "bcryptjs";
 import { withWebhooks } from "../webhooks/webhook-plugin";
 import { customerTokenDigest } from "./security/token-crypto";
 import { findOAuthToken } from "./security/oauth-credentials";
+import { withMcpBearerSessions } from "./mcp-oauth/session";
 import { s3ForcePathStyle } from "./lib/s3-storage";
 import { pooledDatabaseUrl } from './database-url';
 import { throwKeystonePrismaErrors } from './lib/keystonePrismaErrors';
@@ -512,7 +513,8 @@ export default withAuth(
         isAccessAllowed: ({ session }) => permissions.canAccessDashboard({ session }),
         basePath
       },
-      session: statelessSessions(sessionConfig),
+      // MCP OAuth bearer tokens resolve to the approving user; everything else is unchanged.
+      session: withMcpBearerSessions(statelessSessions(sessionConfig)),
     })
   )
 );
