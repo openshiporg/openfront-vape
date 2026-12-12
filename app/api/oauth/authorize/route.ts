@@ -240,8 +240,13 @@ export async function POST(request: NextRequest) {
         redirectUri: authorizationRequest.redirectUri,
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
         state: authorizationRequest.state,
-        codeChallenge: authorizationRequest.codeChallenge,
-        codeChallengeMethod: authorizationRequest.codeChallengeMethod,
+        // Non-PKCE (confidential) clients send neither; Keystone rejects null here.
+        ...(authorizationRequest.codeChallenge
+          ? {
+              codeChallenge: authorizationRequest.codeChallenge,
+              codeChallengeMethod: authorizationRequest.codeChallengeMethod || "plain",
+            }
+          : {}),
         isRevoked: "false",
         user: { connect: { id: context.session.itemId } },
       },
