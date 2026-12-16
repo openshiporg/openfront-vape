@@ -23,7 +23,8 @@ type MobileActionsProps = {
   options: Record<string, string | undefined>
   updateOptions: (update: Record<string, string>) => void
   inStock?: boolean
-  handleAddToCart: () => void
+  handleAddToCart: () => Promise<boolean>
+  addError: string | null
   isAdding?: boolean
   show: boolean
   optionsDisabled: boolean
@@ -37,6 +38,7 @@ export default function MobileActions({
   updateOptions,
   inStock,
   handleAddToCart,
+  addError,
   isAdding,
   show,
   optionsDisabled,
@@ -118,11 +120,11 @@ export default function MobileActions({
         </div>
 
         <div className="px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          {isOpen && addError && <p role="alert" className="mb-2 text-sm text-[#b3261e]">{addError}</p>}
           <button
             type="button"
             onClick={async () => {
-              await handleAddToCart()
-              setIsOpen(false)
+              if (await handleAddToCart()) setIsOpen(false)
             }}
             disabled={!inStock || !variant || !!isAdding}
             className="inline-flex h-14 w-full items-center justify-center rounded-[4px] bg-vp-ink text-[16px] font-medium text-vp-on-ink disabled:bg-vp-well disabled:text-vp-ink-3"
@@ -138,6 +140,7 @@ export default function MobileActions({
           show ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
         )}
       >
+        {show && !isOpen && addError && <p role="alert" className="px-4 pt-2 text-sm text-[#b3261e]">{addError}</p>}
         <div className="flex items-center gap-3 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] font-medium text-vp-ink">{product.title}</p>

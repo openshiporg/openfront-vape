@@ -73,6 +73,9 @@ export default function ProductActions({ product, region, disabled, onVariantCha
   const [options, setOptions] = useState<any>({});
   const [isAdding, setIsAdding] = useState(false);
 
+  const addingRef = useRef(false);
+  const [addError, setAddError] = useState<string | null>(null);
+
   const params = useParams();
   const countryCode = params?.countryCode as string;
 
@@ -148,17 +151,6 @@ export default function ProductActions({ product, region, disabled, onVariantCha
   const actionsRef = useRef<HTMLDivElement>(null);
   const inView = useIntersection(actionsRef, "0px");
 
-  const handleAddToCart = async () => {
-    if (!variant?.id) return null;
-    setIsAdding(true);
-    await addToCart({
-      variantId: variant.id,
-      quantity: 1,
-      countryCode,
-    });
-    setIsAdding(false);
-  };
-
   const isValidVariant = useMemo(() => {
     if (hasOnlyOneVariant) return true;
     return variants?.some((v: any) => {
@@ -172,6 +164,27 @@ export default function ProductActions({ product, region, disabled, onVariantCha
       return isEqual(temp, options);
     });
   }, [variants, options, hasOnlyOneVariant]);
+
+  const handleAddToCart = async () => {
+    if (addingRef.current || !variant?.id) return false;
+    addingRef.current = true;
+    setIsAdding(true);
+    setAddError(null);
+    try {
+      const failure = await addToCart({ variantId: variant.id, quantity: 1, countryCode });
+      if (typeof failure === "string") {
+        setAddError("Couldn’t confirm this option was added. Check your bag and availability before retrying.");
+        return false;
+      }
+      return true;
+    } catch {
+      setAddError("Couldn’t confirm the update. Check your bag before retrying.");
+      return false;
+    } finally {
+      addingRef.current = false;
+      setIsAdding(false);
+    }
+  };
 
   const facts = useMemo(() => productFacts(product, 3), [product]);
   const chosen = !!variant || hasOnlyOneVariant;
@@ -265,7 +278,9 @@ export default function ProductActions({ product, region, disabled, onVariantCha
           {isAdding && <RiLoader2Fill className="size-4 animate-spin" />}
           {buttonLabel}
         </button>
+        {addError && <p role="alert" className="text-sm text-[#b3261e]">{addError}</p>}
         <MobileActions
+          addError={addError}
           product={product}
           variant={variant}
           region={region}
